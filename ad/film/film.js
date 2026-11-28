@@ -15,29 +15,20 @@ const C = { bg: '#0b0c0e', bg2: '#111215', ink: '#f2efe8', mut: '#9a9ca1', acc: 
 // Every accent: [beat, label, sfx, opts]. sfx.mjs voices each one.
 // [beat, label, sfx, opts]. Beats are plan beats (u); entries with { film: true } are already film beats (uf).
 const HITS = [
-  [0, 'Machines', 'blip', { pitch: 'A5' }], [1, 'pay', 'blip', { pitch: 'C6' }], [2, 'machines.', 'pop', { pitch: 'E6' }],
+  [0.6, 'Machines', 'blip', { pitch: 'A5', real: true }], [2.0, 'pay', 'blip', { pitch: 'C6', real: true }], [3.4, 'machines.', 'pop', { pitch: 'E6', real: true }],
   [4, 'dive into the node', 'swell', { len: 0.8 }], [4, 'drone', 'thud', { pitch: 70, to: 45 }],
   [4.1, 'card 1', 'pop', { pitch: 'E6' }], [5.0, 'whip to charger', 'whoosh', { len: 0.5, from: 900, to: 3200, pan: 0.3 }],
   [5.5, 'card 2', 'pop', { pitch: 'A6' }], [6.35, 'whip to robot', 'whoosh', { len: 0.5, from: 900, to: 3200, pan: -0.3 }],
   [6.9, 'card 3', 'pop', { pitch: 'C6' }],
-  [12.75, 'phone lands', 'thud', { film: true }], [13.5, 'tap Join', 'click', { film: true }],
-  [13.6, 'Mini App slides up', 'whoosh', { len: 0.4, from: 2500, to: 700, film: true }],
-  [15.25, 'tap Pay', 'click', { film: true }], [16.1, 'tap Approve', 'click', { film: true }], [16.7, 'allocated', 'bell', { pitch: 'E6', film: true }],
-  [17.5, 'tap Claim now', 'click', { film: true }], [18.25, 'tap Claim', 'click', { film: true }], [19, 'tap Approve', 'click', { film: true }],
-  [19.6, 'claimed', 'coins', { film: true }],
   [13.75, 'tile 1', 'tick'], [14, 'tile 2', 'tick'], [14.25, 'tile 3', 'tick'], [14.5, 'tile 4', 'tick'],
   [16, 'end card', 'impact'], [16, 'wordmark', 'bell', { pitch: 'A6' }], [17.5, 'presale pill', 'pop', { pitch: 'E6' }],
 ];
 
 const IMAGES = {};
 for (const n of ['drone', 'charger', 'robot']) IMAGES[n] = `assets/img/${n}-${P ? 'tall' : 'wide'}.png`;
-const APP = ['01-buy', '02-approve-pay', '03-progress-pay', '04-receipt-pay', '05-claim', '06-approve-claim', '07-progress-claim', '08-receipt-claim'];
-APP.forEach((n) => { IMAGES['app3_' + n] = `assets/miniapp4/${n}.png`; });
 IMAGES.chat = 'assets/chat/chat.png';
 // when each captured Mini App state comes on screen, and where/when each tap lands (assets/miniapp/taps.json)
-const APP_AT = [8, 9.15, 10.62, 11, 12.12, 12.62, 13.12, 13.5];
-let TAPS = [];
-let LAT = null, PHONE = null, IMG = null;
+let LAT = null, IMG = null;
 
 // ---------------------------------------------------------------- background
 function bg(ctx, glowX = 0.75, glowY = 0.45, a = 0.07) {
@@ -132,11 +123,12 @@ function latticeSet() {
 function headline(ctx, u) {
   const s = FORMAT.safe, size = FORMAT.pick({ '16x9': 150, '9x16': 156 });
   const x = s.x, y0 = P ? s.y + size * 0.9 : H * 0.5 - size * 0.55;
-  const words = [['Machines', 0, C.ink], ['pay', 1, C.ink], ['machines.', 2, C.acc]];
+  // u here is the REAL beat: each word rises on a natural spring, the words arrive 0.7 s apart, then the line holds
+  const words = [['Machines', 0.6, C.ink], ['pay', 2.0, C.ink], ['machines.', 3.4, C.acc]];
   words.forEach(([w, b, col], i) => {
-    rise(ctx, w, x, y0 + i * size * 0.98, u, b - (i === 0 ? 0.3 : 0.1), { size, weight: 800, color: col, track: -0.035, cfg: SPRING.snappy, stagger: 0.045, out: 3.0 + i * 0.1, outLen: 0.75 });
+    rise(ctx, w, x, y0 + i * size * 0.98, u, b, { size, weight: 800, color: col, track: -0.035, cfg: { stiffness: 190, damping: 23 }, stagger: 0.05, out: 8.6 + i * 0.16, outLen: 0.8 });
   });
-  const a = E.outCubic(prog(u, 1.9, 2.3)) * (1 - prog(u, 3.1, 3.6));
+  const a = E.outCubic(prog(u, 4.5, 5.3)) * (1 - E.inCubic(prog(u, 8.7, 9.5)));
   if (a > 0) {
     ctx.globalAlpha = a;
     text(ctx, 'THE SETTLEMENT NETWORK FOR AUTONOMOUS DEVICES', x, y0 + size * 2.98 + 56, font(P ? 25 : 24, 500, 'UI'), C.mut, 'left', 2);
@@ -156,7 +148,7 @@ function sceneLattice(ctx, u, t) {
     g.addColorStop(0, `rgba(255,214,140,${0.9 * k})`); g.addColorStop(0.35, `rgba(255,178,36,${0.75 * k})`); g.addColorStop(1, 'rgba(255,178,36,0)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   }
-  headline(ctx, u);
+  headline(ctx, RNOW);
 }
 
 // ---------------------------------------------------------------- S2 machines (Flux 2 stills)
@@ -260,74 +252,48 @@ function sceneMachines(ctx, u) {
   }
 }
 
-// ---------------------------------------------------------------- S3 the Mini App on a phone
-function drawScreen(c, w, h, u) {
-  let i = 0; APP_AT.forEach((b, k) => { if (u >= b) i = k; });
-  c.drawImage(IMG['app_' + APP[i]], 0, 0, w, h);
-  const xf = E.inOutCubic(prog(u, APP_AT[i + 1] - 0.2, APP_AT[i + 1]));
-  if (i + 1 < APP.length && u > APP_AT[i + 1] - 0.2) { c.globalAlpha = xf; c.drawImage(IMG['app_' + APP[i + 1]], 0, 0, w, h); c.globalAlpha = 1; }
-  // touch: a fingertip arrives, presses, and leaves a ring
-  TAPS.forEach(([b, x, y]) => {
-    const pre = prog(u, b - 0.45, b), post = prog(u, b, b + 0.8);
-    if (pre <= 0 || post >= 1) return;
-    const cx = x * w, cy = y * h;
-    if (post === 0) { c.fillStyle = `rgba(255,255,255,${0.32 * E.outCubic(pre)})`; c.beginPath(); c.arc(cx, cy, 44 - 8 * E.inCubic(prog(u, b - 0.08, b)), 0, 7); c.fill(); }
-    else { const r = 40 + 70 * E.outCubic(post); c.strokeStyle = `rgba(255,255,255,${0.75 * (1 - post)})`; c.lineWidth = 5; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.stroke(); }
-  });
-}
-function phoneSet() {
-  const scene = new THREE.Scene(), cam = G.camera(30);
-  scene.environment = G.ENV;
-  G.keyLights(scene, { key: 2.0, rim: 3.2, rimColor: 0xffb224, keyColor: 0xf2efe8, fill: 0.25 });
-  const phone = new THREE.Group(); scene.add(phone);
-  const body = new THREE.Mesh(new RoundedBoxGeometry(0.78, 1.62, 0.085, 8, 0.11),
-    new THREE.MeshPhysicalMaterial({ color: 0x1b1c20, metalness: 0.9, roughness: 0.3, clearcoat: 1, envMapIntensity: 1.1 }));
-  phone.add(body);
-  const scr = G.canvasTexture(780, 1624);
-  const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 1.5), new THREE.MeshBasicMaterial({ map: scr, toneMapped: false }));
-  screen.position.z = 0.0435; phone.add(screen);
-  const glass = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 1.5), new THREE.MeshPhysicalMaterial({ transparent: true, opacity: 0.07, roughness: 0.05, clearcoat: 1, envMapIntensity: 2 }));
-  glass.position.z = 0.044; phone.add(glass);
-  return { scene, camera: cam, update(t, u) {
-    cam.position.set(0, 0, P ? 5.3 : 4.3); cam.lookAt(0, 0, 0);
-    const k = springU(u, 7.15, SPRING.gentle);
-    const away = E.inOutCubic(prog(u, 13.45, 14.05));
-    const [px, py] = P ? [0, -0.36] : [0.62, -0.15];
-    phone.position.set(px + away * (P ? 0 : 0.4), py + (1 - k) * -2.4 + 0.025 * Math.sin(t * 1.5) - away * 0.3, -away * 3.5);
-    phone.rotation.set(-0.06 + (1 - k) * 0.55 + away * 0.5, lerp(-1.2, -0.22, k) + 0.035 * Math.sin(t * 1.1) - away * 0.6, 0.025);
-    phone.scale.setScalar(P ? 1.3 : 1.3);
-    scr.draw((c, w, h) => drawScreen(c, w, h, u));
-  } };
-}
-function sceneApp(ctx, u, t) {
-  bg(ctx, P ? 0.5 : 0.68, P ? 0.62 : 0.5, 0.11);
-  // faint lattice of dots behind the phone (the network is still there)
-  ctx.save(); ctx.globalAlpha = 0.16; ctx.fillStyle = C.ink;
-  const r = mulberry32(17);
-  for (let i = 0; i < 90; i++) { const x = r() * W, y = r() * H, s = 1 + r() * 2; ctx.beginPath(); ctx.arc(x + Math.sin(t * 0.3 + i) * 6, y, s, 0, 7); ctx.fill(); }
-  ctx.restore();
-  G.renderSet(ctx, PHONE, t, u);
-  const s = FORMAT.safe, size = FORMAT.pick({ '16x9': 112, '9x16': 92 });
-  const x = P ? W / 2 : s.x, y = P ? s.y + size * 0.85 : H * 0.42;
-  const al = P ? 'center' : 'left';
-  if (u < 14.2) {
-    const a = E.outCubic(prog(u, 8.2, 9.0)) * (1 - prog(u, 13.4, 13.9));
-    ctx.globalAlpha = a;
-    text(ctx, 'IN TELEGRAM  ·  ON TON', x, y - size - 30, font(P ? 32 : 30, 500, 'UI'), C.acc, al, 2);
-    ctx.globalAlpha = 1;
-    rise(ctx, 'Pay in USDT.', x, y, u, 8.75, { size, weight: 800, color: C.ink, align: al, track: -0.03, stagger: 0.04, out: 13.4, outLen: 0.6, cfg: SPRING.snappy });
-    rise(ctx, 'Claim KVRA.', x, y + size * 1.02, u, 11.75, { size, weight: 800, color: C.acc, align: al, track: -0.03, stagger: 0.04, out: 13.45, outLen: 0.6, cfg: SPRING.snappy });
-  }
-}
-
-
 // ---------------------------------------------------------------- S3 the Mini App, inside Telegram (2-D, flat-on phone)
-// Keyed to FILM beats (uf). The screen shows the real Mini App, captured in presentation mode (?present=1),
-// after the Kelvara bot's chat. Taps land where the real buttons are (assets/miniapp4/taps.json).
-const SCR = [['chat', 12.5], ['01-buy', 14.25], ['02-approve-pay', 15.4], ['03-progress-pay', 16.2], ['04-receipt-pay', 16.7],
-  ['05-claim', 17.65], ['06-approve-claim', 18.4], ['07-progress-claim', 19.1], ['08-receipt-claim', 19.6]];
-let TAPS2 = [];
-const STEPS = [['Open the bot', 't.me/KelvaraLaunchBot', 12.5], ['Pay in USDT', '250 USDT  →  3,125 KVRA', 14.25], ['Claim KVRA', 'minted to your wallet', 17.5]];
+// Runs on real time (seconds since the phone scene starts), not the film's beat map: the screen plays a frame-exact
+// 60 fps recording of the real Mini App (assets/app-rec, made by record-miniapp.mjs), so every push, sheet,
+// spinner and check is the app's own motion. The camera, fingertip and step rail are timed to the app's events.
+const PH0 = 9.75;                         // seconds: the phone scene starts here (real beat 19.5)
+const PH_END = 20.25;                     // its length in seconds
+const phS = (r) => r * 0.5 - PH0;         // real beat -> phone seconds
+const phR = (sec) => (PH0 + sec) * 2;     // phone seconds -> real beat
+const REC0 = 3.0;                         // the recording starts as Telegram's sheet lands
+let REC = null;                           // rec.json: { fps, frames: [file per frame], taps: { name: { t (ms), x, y } } }
+const REC_CACHE = new Map();
+const recIndex = (sec) => clamp(Math.round((sec - REC0) * REC.fps), 0, REC.frames.length - 1);
+async function recEnsure(t) {
+  if (!REC) return;
+  const want = new Set();
+  for (const dt of [0.5 / 60, 0.75 / 60, 1 / 60]) { const sec = t + dt - PH0; if (sec > REC0 - 0.5 && sec < PH_END + 0.2) want.add(REC.frames[recIndex(sec)]); }
+  await Promise.all([...want].filter((f) => !REC_CACHE.has(f)).map(async (f) => {
+    const blob = await (await fetch(`assets/app-rec/${f}`)).blob();
+    REC_CACHE.set(f, await createImageBitmap(blob));
+  }));
+  for (const [k, bm] of REC_CACHE) { if (REC_CACHE.size <= 12) break; if (!want.has(k)) { bm.close(); REC_CACHE.delete(k); } }
+}
+function recFrame(sec) {
+  const f = REC.frames[recIndex(sec)];
+  return REC_CACHE.get(f) || [...REC_CACHE.values()].pop();
+}
+// app events, in phone seconds (from the recording's own timing)
+const EV = { join: 2.6, open: 2.75, buy: REC0, pay: REC0 + 2.0, approvePay: REC0 + 3.5, receiptPay: REC0 + 6.6, claimNow: REC0 + 8.4,
+  claim: REC0 + 10.0, approveClaim: REC0 + 11.4, receiptClaim: REC0 + 14.5, exit: 19.55 };
+const STEPS = [['Open the bot', 't.me/KelvaraLaunchBot', 0], ['Pay in USDT', '250 USDT  →  3,125 KVRA', EV.buy], ['Claim KVRA', 'minted to your wallet', EV.claimNow]];
+function phoneHits() {
+  const h = (sec, label, sfx, o = {}) => [phR(sec), label, sfx, { ...o, real: true }];
+  return [
+    h(0.42, 'phone lands', 'thud'), h(EV.join, 'tap Join', 'click'), h(EV.open, 'Mini App slides up', 'whoosh', { len: 0.4, from: 2500, to: 700 }),
+    h(EV.pay, 'tap Pay', 'click'), h(EV.pay + 0.03, 'wallet sheet', 'whoosh', { len: 0.3, from: 1800, to: 600 }),
+    h(EV.approvePay, 'tap Approve', 'click'), h(EV.receiptPay, 'allocated', 'bell', { pitch: 'E6' }),
+    h(EV.claimNow, 'tap Claim now', 'click'), h(EV.claim, 'tap Claim', 'click'), h(EV.claim + 0.03, 'wallet sheet', 'whoosh', { len: 0.3, from: 1800, to: 600 }),
+    h(EV.approveClaim, 'tap Approve', 'click'), h(EV.receiptClaim, 'claimed', 'coins'),
+  ];
+}
+// critically damped spring, 0 -> 1, in seconds
+const sp = (sec, s0, w = 9) => { const x = sec - s0; return x <= 0 ? 0 : 1 - (1 + w * x) * Math.exp(-w * x); };
 // iPhone-style handset, drawn flat-on: titanium band, thin even black border, Dynamic Island, iOS status bar.
 const PB = () => (P ? 24 : 19);               // frame + border per side
 function phoneBox() {
@@ -343,42 +309,50 @@ function tgHeader(c, x, y, w, hh) {
   text(c, 'Kelvara', x + w / 2, y + hh * 0.62, `600 ${fs * 1.05}px system-ui, sans-serif`, '#f2efe8', 'center');
   c.fillStyle = '#9a9ca1'; [-1, 0, 1].forEach((d) => { c.beginPath(); c.arc(x + w - hh * 0.6 + d * fs * 0.42, y + hh * 0.5, fs * 0.09, 0, 7); c.fill(); });
 }
-function screenAt(c, x, y, w, h, uf) {
-  let i = 0; SCR.forEach(([, b], k) => { if (uf >= b) i = k; });
+function screenAt(c, x, y, w, h, sec) {
   const sb = h * 0.062;   // iOS status bar
   const hh = h * 0.058;   // Telegram's Mini App header
   const ay = y + sb + hh, ah = h - sb - hh;
-  const fit = () => ({ dx: x, dw: w, dh: ah });   // captured at exactly this viewport (390 x 715)
-  const app = (name, alpha = 1, dy = 0) => {
-    const im = IMG['app3_' + name];
-    c.save(); c.globalAlpha = alpha; c.translate(0, dy);
-    c.drawImage(im, x, ay, w, ah);
-    tgHeader(c, x, y + sb, w, hh);
-    c.restore();
-  };
-  if (uf < 14.3) c.drawImage(IMG.chat, x, y, w, h);
-  if (uf >= 13.6 && i <= 1) {
-    const e = E.inOutCubic(prog(uf, 13.6, 14.25));
-    c.save(); c.fillStyle = `rgba(0,0,0,${0.45 * e})`; c.fillRect(x, y, w, h); c.restore();
-    c.save(); c.beginPath(); c.roundRect(x, y + sb + (1 - e) * (h - sb), w, h, [w * 0.05, w * 0.05, 0, 0]); c.clip();
-    app('01-buy', 1, (1 - e) * (h - sb)); c.restore();
-  } else if (i >= 1) {
-    app(SCR[i][0]);
-    const nx = SCR[i + 1];
-    if (nx) { const k = E.inOutCubic(prog(uf, nx[1] - 0.18, nx[1])); if (k > 0) app(nx[0], k); }
+  // Telegram's sheet carrying the Mini App rises over the bot chat
+  const e = sp(sec, EV.open, 8.5);
+  if (e < 0.999) {
+    c.drawImage(IMG.chat, x, y, w, h);
+    c.fillStyle = `rgba(0,0,0,${0.5 * e})`; c.fillRect(x, y, w, h);
   }
-  // status bar sits on Telegram's dark header colour
-  if (i >= 1 || uf >= 14.25) { c.fillStyle = '#15161a'; c.fillRect(x, y, w, sb); }
+  if (e > 0) {
+    const dy = (1 - e) * (h - sb);
+    c.save(); c.beginPath(); c.roundRect(x, y + sb + dy, w, h, [w * 0.06 * (1 - e), w * 0.06 * (1 - e), 0, 0]); c.clip();
+    c.fillStyle = '#0b0c0e'; c.fillRect(x, y + sb + dy, w, h);
+    if (REC && sec >= REC0) c.drawImage(recFrame(sec), x, ay + dy, w, ah);
+    tgHeader(c, x, y + sb + dy, w, hh);
+    c.restore();
+    c.fillStyle = '#15161a'; c.globalAlpha = e; c.fillRect(x, y, w, sb); c.globalAlpha = 1;
+  }
   statusBar(c, x, y, w, sb);
-  // touches: a fingertip arrives, presses, leaves a ring
-  TAPS2.forEach(([b, tx, ty, onChat]) => {
-    const rb = FAST(b), pre = prog(RNOW, rb - 0.9, rb), post = prog(RNOW, rb, rb + 0.8);
-    if (pre <= 0 || post >= 1) return;
-    const f = fit();
-    const px = onChat ? x + tx * w : f.dx + tx * f.dw, py = onChat ? y + ty * h : ay + ty * f.dh;
-    const r0 = w * 0.06;
-    if (post === 0) { c.fillStyle = `rgba(255,255,255,${0.35 * E.outCubic(pre)})`; c.beginPath(); c.arc(px, py, r0 * (1 - 0.18 * E.inCubic(prog(RNOW, rb - 0.2, rb))), 0, 7); c.fill(); }
-    else { c.strokeStyle = `rgba(255,255,255,${0.8 * (1 - post)})`; c.lineWidth = w * 0.008; c.beginPath(); c.arc(px, py, r0 + w * 0.09 * E.outCubic(post), 0, 7); c.stroke(); }
+  // fingertip: glides in, presses with the app's own button, lifts and leaves a ring
+  const taps = [[EV.join, IMG.chatTap.x, IMG.chatTap.y, true]];
+  if (REC) Object.values(REC.taps).forEach((tp) => taps.push([REC0 + tp.t / 1000, tp.x, tp.y, false]));
+  taps.forEach(([ts, tx, ty, onChat]) => {
+    const d = sec - ts;
+    if (d < -0.6 || d > 0.55) return;
+    const px = x + tx * w, py = onChat ? y + ty * h : ay + ty * ah, r0 = w * 0.058;
+    if (d < 0) {
+      const a = E.outCubic(clamp((d + 0.6) / 0.35)), press = E.inOutCubic(clamp((d + 0.14) / 0.14));
+      const ox = (1 - a) * w * 0.12, oy = (1 - a) * w * 0.2;
+      c.save();
+      c.shadowColor = 'rgba(0,0,0,0.35)'; c.shadowBlur = r0 * 0.6; c.shadowOffsetY = r0 * 0.25 * (1 - press);
+      c.fillStyle = `rgba(255,255,255,${0.32 * a + 0.12 * press})`;
+      c.beginPath(); c.arc(px + ox, py + oy, r0 * (1 - 0.16 * press), 0, 7); c.fill();
+      c.restore();
+      c.strokeStyle = `rgba(255,255,255,${0.55 * a})`; c.lineWidth = w * 0.004;
+      c.beginPath(); c.arc(px + ox, py + oy, r0 * (1 - 0.16 * press), 0, 7); c.stroke();
+    } else {
+      const k = d / 0.55;
+      c.fillStyle = `rgba(255,255,255,${0.3 * (1 - E.outCubic(clamp(k * 2.5)))})`;
+      c.beginPath(); c.arc(px, py, r0 * 0.84, 0, 7); c.fill();
+      c.strokeStyle = `rgba(255,255,255,${0.7 * (1 - k)})`; c.lineWidth = w * 0.006;
+      c.beginPath(); c.arc(px, py, r0 * 0.84 + w * 0.1 * E.outCubic(k), 0, 7); c.stroke();
+    }
   });
   // home indicator
   c.fillStyle = 'rgba(255,255,255,0.86)'; rrect(c, x + w * 0.32, y + h - h * 0.014, w * 0.36, h * 0.0062, h * 0.0031); c.fill();
@@ -411,7 +385,7 @@ function metal(ctx, x0, x1, base) {
   return g;
 }
 const TI = ['#2b2c30', '#3d3e43', '#8c8d93'];   // black titanium: flat, mid, chamfer highlight
-function drawPhone(ctx, uf, t, box) {
+function drawPhone(ctx, sec, box) {
   const { x, y, w, h } = box, B = PB(), F = B * 0.34;          // F = metal band, the rest is black border
   const sx = x + B, sy = y + B, sw = w - 2 * B, sh = h - 2 * B;
   const SR = sw * 0.14, R = SR + B;
@@ -441,7 +415,7 @@ function drawPhone(ctx, uf, t, box) {
   ctx.fillStyle = '#030304'; rrect(ctx, x + F + 0.8, y + F + 0.8, w - 2 * F - 1.6, h - 2 * F - 1.6, R - F); ctx.fill();
   // screen
   ctx.save(); rrect(ctx, sx, sy, sw, sh, SR); ctx.clip();
-  screenAt(ctx, sx, sy, sw, sh, uf);
+  screenAt(ctx, sx, sy, sw, sh, sec);
   // Dynamic Island
   const iw = sw * 0.315, ih = sh * 0.04, ix = sx + (sw - iw) / 2, iy = sy + sh * 0.0135;
   ctx.fillStyle = '#000'; rrect(ctx, ix, iy, iw, ih, ih / 2); ctx.fill();
@@ -459,16 +433,17 @@ function drawPhone(ctx, uf, t, box) {
   rim.addColorStop(0.2, 'rgba(255,178,36,0)'); rim.addColorStop(0.5, 'rgba(255,178,36,0.35)'); rim.addColorStop(0.8, 'rgba(255,178,36,0)');
   ctx.strokeStyle = rim; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + w - 1, y + R); ctx.lineTo(x + w - 1, y + h - R); ctx.stroke();
 }
-function stepRail(ctx, uf) {
-  const cur = uf < 14.25 ? 0 : uf < 17.5 ? 1 : 2;
-  const fin = uf > 19.6;
+function stepRail(ctx, sec) {
+  const cur = sec < STEPS[1][2] ? 0 : sec < STEPS[2][2] ? 1 : 2;
+  const fin = sec > EV.receiptClaim;
   if (P) {
-    // portrait: the current step only, above the phone
+    // portrait: the current step only, above the phone, swapping with a short slide
     const s = FORMAT.safe;
-    STEPS.forEach(([label, sub, b], i) => {
-      const a = E.outCubic(prog(uf, b, b + 0.5)) * (i < 2 ? 1 - prog(uf, STEPS[i + 1][2] - 0.25, STEPS[i + 1][2]) : 1);
-      if (a <= 0) return;
-      ctx.save(); ctx.globalAlpha = a; ctx.translate(0, (1 - a) * 30);
+    STEPS.forEach(([label, sub, s0], i) => {
+      const s1 = i < 2 ? STEPS[i + 1][2] : 1e9;
+      const a = sp(sec, s0 + (i ? 0 : 0.2), 8) * (1 - sp(sec, s1 - 0.25, 10));
+      if (a <= 0.002) return;
+      ctx.save(); ctx.globalAlpha = a; ctx.translate(0, (1 - a) * 36);
       text(ctx, `STEP ${i + 1} OF 3`, W / 2, s.y + 20, font(30, 500, 'UI'), C.acc, 'center', 3);
       text(ctx, label, W / 2, s.y + 118, font(84, 800, 'Display'), C.ink, 'center', -2);
       text(ctx, sub, W / 2, s.y + 178, font(32, 500, 'UI'), C.mut, 'center');
@@ -477,54 +452,76 @@ function stepRail(ctx, uf) {
     return;
   }
   const x = FORMAT.safe.x, y0 = 300;
-  const ia = E.outCubic(prog(uf, 12.6, 13.2));
-  ctx.save(); ctx.globalAlpha = ia;
+  const ia = sp(sec, 0.15, 7);
+  ctx.save(); ctx.globalAlpha = ia; ctx.translate((1 - ia) * -40, 0);
   text(ctx, 'IN TELEGRAM  ·  ON TON', x, y0 - 130, font(30, 500, 'UI'), C.acc, 'left', 3);
   text(ctx, 'Join in three taps.', x, y0 - 50, font(80, 800, 'Display'), C.ink, 'left', -2);
   ctx.restore();
   const gap = 170;
-  STEPS.forEach(([label, sub, b], i) => {
+  STEPS.forEach(([label, sub, s0], i) => {
     const y = y0 + 90 + i * gap, cy = y - 18;
     const on = i === cur, done = i < cur || (i === 2 && fin);
-    const a = E.outCubic(prog(uf, 12.7 + i * 0.25, 13.3 + i * 0.25));
-    if (a <= 0) return;
-    ctx.save(); ctx.globalAlpha = a * (on || done ? 1 : 0.38); ctx.translate((1 - a) * -30, 0);
-    // rail between circles
+    const a = sp(sec, 0.35 + i * 0.12, 7);
+    if (a <= 0.002) return;
+    const lit = sp(sec, s0, 10);                                   // the circle fills when its step begins
+    const doneAt = i < 2 ? STEPS[i + 1][2] : EV.receiptClaim;
+    const tick = done ? E.outCubic(clamp((sec - doneAt) / 0.35)) : 0;
+    ctx.save(); ctx.globalAlpha = a * (0.38 + 0.62 * Math.max(lit, done ? 1 : 0)); ctx.translate((1 - a) * -30, 0);
     if (i < 2) {
       ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(x + 34, cy + 40, 4, gap - 80);
-      const f = clamp(prog(uf, STEPS[i + 1][2] - 0.6, STEPS[i + 1][2]));
-      ctx.fillStyle = C.acc; ctx.fillRect(x + 34, cy + 40, 4, (gap - 80) * f);
+      ctx.fillStyle = C.acc; ctx.fillRect(x + 34, cy + 40, 4, (gap - 80) * E.inOutCubic(clamp((sec - STEPS[i + 1][2] + 0.45) / 0.45)));
     }
-    ctx.beginPath(); ctx.arc(x + 36, cy, 36, 0, 7);
-    if (on || done) { ctx.fillStyle = C.acc; ctx.fill(); } else { ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 2.5; ctx.stroke(); }
-    if (done) { ctx.strokeStyle = C.accInk; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(x + 22, cy + 1); ctx.lineTo(x + 32, cy + 12); ctx.lineTo(x + 51, cy - 10); ctx.stroke(); }
-    else text(ctx, String(i + 1), x + 36, cy + 12, font(34, 600, 'UI'), on ? C.accInk : C.ink, 'center');
+    const pop = 1 + 0.12 * Math.max(0, Math.sin(Math.PI * clamp((sec - s0) / 0.35))) * (i ? 1 : 0);
+    ctx.save(); ctx.translate(x + 36, cy); ctx.scale(pop, pop);
+    ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, 36, 0, 7); ctx.stroke();
+    if (lit > 0) { ctx.fillStyle = C.acc; ctx.beginPath(); ctx.arc(0, 0, 36 * lit, 0, 7); ctx.fill(); }
+    if (tick > 0) {
+      ctx.strokeStyle = C.accInk; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      const pts = [[-14, 1], [-4, 12], [15, -10]], L1 = Math.hypot(10, 11), L2 = Math.hypot(19, 22), d = tick * (L1 + L2);
+      ctx.beginPath(); ctx.moveTo(...pts[0]);
+      if (d <= L1) ctx.lineTo(-14 + 10 * d / L1, 1 + 11 * d / L1); else { ctx.lineTo(...pts[1]); ctx.lineTo(-4 + 19 * (d - L1) / L2, 12 - 22 * (d - L1) / L2); }
+      ctx.stroke();
+    } else text(ctx, String(i + 1), 0, 12, font(34, 600, 'UI'), lit > 0.5 ? C.accInk : C.ink, 'center');
+    ctx.restore();
     text(ctx, label, x + 100, y, font(54, 700, 'Display'), C.ink, 'left', -1);
     text(ctx, sub, x + 102, y + 48, font(28, 500, 'UI'), on ? C.acc : C.mut, 'left');
     ctx.restore();
   });
 }
-function sceneApp2(ctx, uf, t) {
+// camera keys, in phone seconds: [sec, [zoom, fx, fy]] - pushes in on what the viewer should read, eases out for each tap
+const CAM = [[0, [1, 0.5, 0.5]], [3.5, [1.32, 0.5, 0.3]], [4.55, [1.2, 0.5, 0.78]], [5.15, [1.22, 0.5, 0.9]], [6.45, [1, 0.5, 0.5]],
+  [7.1, [1.18, 0.5, 0.42]], [9.6, [1.45, 0.5, 0.3]], [10.9, [1.12, 0.5, 0.62]], [11.6, [1.32, 0.5, 0.36]], [12.6, [1.15, 0.5, 0.62]],
+  [13.15, [1.22, 0.5, 0.9]], [14.35, [1, 0.5, 0.5]], [15.0, [1.18, 0.5, 0.42]], [17.5, [1.45, 0.5, 0.3]], [18.9, [1.05, 0.5, 0.5]]];
+function sceneApp2(ctx, r, t) {
+  const sec = phS(r);
   bg(ctx, P ? 0.5 : 0.7, P ? 0.6 : 0.5, 0.13);
   ctx.save(); ctx.fillStyle = C.ink;
-  const r = mulberry32(17);
-  for (let i = 0; i < 120; i++) { const x = r() * W, y = r() * H, sz = 1 + r() * 2.2; ctx.globalAlpha = 0.1 + 0.12 * r(); ctx.beginPath(); ctx.arc(x + Math.sin(t * 0.25 + i) * 8, y + Math.cos(t * 0.2 + i) * 6, sz, 0, 7); ctx.fill(); }
+  const rnd = mulberry32(17);
+  for (let i = 0; i < 120; i++) { const x = rnd() * W, y = rnd() * H, sz = 1 + rnd() * 2.2; ctx.globalAlpha = 0.1 + 0.12 * rnd(); ctx.beginPath(); ctx.arc(x + Math.sin(t * 0.25 + i) * 8, y + Math.cos(t * 0.2 + i) * 6, sz, 0, 7); ctx.fill(); }
   ctx.restore();
-  const exit = E.inOutCubic(prog(uf, 21.15, 21.75));
+  const exit = E.inOutCubic(clamp((sec - EV.exit) / (PH_END - EV.exit)));
   ctx.save(); ctx.globalAlpha = 1 - exit;
-  stepRail(ctx, uf);
-  // camera on the phone: rises in, floats, pushes in on each number that matters
+  stepRail(ctx, sec);
   const box = phoneBox();
-  const rise = E.outCubic(prog(uf, 12.2, 12.95));
-  const [z, fx, fy] = springKeys(uf, [[12, [1, 0.5, 0.5]], [14.4, [1.42, 0.5, 0.3]], [15.0, [1.2, 0.5, 0.92]], [15.9, [1, 0.5, 0.5]],
-    [16.65, [1.5, 0.5, 0.33]], [17.3, [1, 0.5, 0.5]], [19.65, [1.5, 0.5, 0.34]], [20.6, [1, 0.5, 0.5]]], SPRING.gentle);
+  // a warm bloom behind the phone each time a receipt lands
+  [EV.receiptPay, EV.receiptClaim].forEach((s0) => {
+    const k = sec - s0; if (k < 0 || k > 1.6) return;
+    const g = ctx.createRadialGradient(box.x + box.w / 2, box.y + box.h * 0.42, 0, box.x + box.w / 2, box.y + box.h * 0.42, box.w * (0.6 + 0.9 * E.outCubic(k / 1.6)));
+    const a = 0.32 * Math.sin(Math.PI * Math.min(1, k / 1.6)) ** 0.7;
+    g.addColorStop(0, `rgba(255,178,36,${a})`); g.addColorStop(1, 'rgba(255,178,36,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  });
+  const rise = sp(sec, 0, 6.5);
+  const [z, fx, fy] = springKeys(r, CAM.map(([s0, v]) => [phR(s0), v]), { stiffness: 60, damping: 15.5 });
   const zx = box.x + box.w * fx, zy = box.y + box.h * fy;
   // portrait: the phone is already large, so push in less and never let it rise into the step title
   const zz = P ? 1 + (z - 1) * 0.35 : z;
   const keep = P ? Math.max(0, 470 - (zy - (zy - box.y) * zz)) : 0;
-  ctx.translate(0, (1 - rise) * H * 0.7 + Math.sin(t * 1.3) * 6 + exit * 60 + keep);
-  M.zoomAbout(ctx, zz * (1 - 0.08 * exit), zx, zy);
-  drawPhone(ctx, uf, t, box);
+  // a small lift each time a receipt lands, like a haptic
+  const pop = [EV.receiptPay, EV.receiptClaim].reduce((v, s0) => v + 0.012 * Math.max(0, Math.sin(Math.PI * clamp((sec - s0) / 0.45))), 0);
+  ctx.translate(0, (1 - rise) * H * 0.75 + Math.sin(sec * 1.4) * 5 + exit * 60 + keep);
+  M.zoomAbout(ctx, zz * (1 + pop) * (1 - 0.08 * exit), zx, zy);
+  drawPhone(ctx, sec, box);
   ctx.restore();
 }
 
@@ -664,19 +661,20 @@ const UNWARP = (v) => pw(v, 1, 0);    // plan beat -> film beat
 // Real beats on the 120 bpm grid -> film beats (uf). The film's motion is written in film beats, so a long
 // span of real beats over a short span of film beats is a hold: each Mini App screen gets time to be read,
 // while taps and transitions keep their pace. Mirrored in audio/score.py (HOLDS).
-const HOLDS = [[0, 0], [6, 2.9], [10, 3.75], [12, 5],               // opening: headline holds ~2 s, then the dive
-  [19.5, 12.5],                                                    // machines, as approved
-  [20.5, 12.95], [23.5, 13.05], [24.7, 13.6], [26, 14.25],          // phone lands · chat held · tap · Mini App slides up
-  [30, 14.8], [31.4, 15.4], [34.8, 15.65], [36.2, 16.25],           // Buy held · tap Pay · Confirm held · tap Approve
-  [38, 16.55], [38.6, 16.75], [42, 17.05], [43.4, 17.7],            // Settling held · receipt held · tap Claim now
-  [45.8, 17.8], [47.2, 18.45], [49.6, 18.55], [51, 19.15],          // Claim held · tap · Confirm claim held · tap
-  [52.6, 19.45], [53.2, 19.7], [57.2, 21.15], [58.5, 21.75],        // Claiming held · claimed held · phone leaves
-  [61.5, 23.25], [64.5, 24.4], [65.5, 25],                       // figures: tiles in at half speed, all four held
-  [70.5, 30]];
-const SLOW = (r) => { const K = HOLDS; if (r <= 0) return r;
+// Real beats on the 120 bpm grid -> film beats (uf). Every change of pace is smooth (no corners in the map),
+// so nothing speeds up or slows down with a jolt. Mirrored in audio/score.py.
+//  0-12     opening: an eased curve, slow at first, reaching full pace as the camera dives into the drone
+//  12-19.5  machines, 1:1
+//  19.5-60  the phone runs on real seconds (sceneApp2); the map only carries the film across it
+//  60-66.5  launch figures at half pace;  66.5+  end card, 1:1
+const HOLDS = [[0, 0], [12, 5], [19.5, 12.5], [60, 21.75], [66.5, 25], [71.5, 30]];
+const OPEN = (r) => { const s = r / 12, s2 = s * s, s3 = s2 * s;    // cubic Hermite: f(0)=0, f'(0)=0.3, f(12)=5, f'(12)=1
+  return (s3 - 2 * s2 + s) * 3.6 + (-2 * s3 + 3 * s2) * 5 + (s3 - s2) * 12; };
+const SLOW = (r) => { const K = HOLDS; if (r <= 0) return r * 0.3; if (r < 12) return OPEN(r);
   for (let i = 1; i < K.length; i++) if (r <= K[i][0]) return K[i - 1][1] + (r - K[i - 1][0]) / (K[i][0] - K[i - 1][0]) * (K[i][1] - K[i - 1][1]);
   const L = K[K.length - 1]; return L[1] + (r - L[0]); };
-const FAST = (f) => { const K = HOLDS; if (f <= 0) return f;
+const FAST = (f) => { const K = HOLDS; if (f <= 0) return f / 0.3;
+  if (f < 5) { let lo = 0, hi = 12; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (OPEN(m) < f) lo = m; else hi = m; } return (lo + hi) / 2; }
   for (let i = 1; i < K.length; i++) if (f <= K[i][1]) return K[i - 1][0] + (f - K[i - 1][1]) / (K[i][1] - K[i - 1][1]) * (K[i][0] - K[i - 1][0]);
   const L = K[K.length - 1]; return L[0] + (f - L[1]); };
 let RNOW = 0;   // the real beat being drawn (taps are timed in real beats so they never crawl through a hold)
@@ -685,24 +683,26 @@ let RNOW = 0;   // the real beat being drawn (taps are timed in real beats so th
 M.film({
   fonts: [font(100, 800, 'Display'), font(100, 700, 'Display'), font(100, 600, 'Display'), font(40, 500, 'UI')],
   images: IMAGES,
-  hits: HITS.map(([b, l, f, o = {}]) => { const { film, ...rest } = o; return [Math.round(FAST(film ? b : UNWARP(b)) * 1000) / 1000, l, f, rest]; }),
+  hits: [...HITS, ...phoneHits()].map(([b, l, f, o = {}]) => { const { film, real, ...rest } = o; return [Math.round((real ? b : FAST(film ? b : UNWARP(b))) * 1000) / 1000, l, f, rest]; }).sort((a, b) => a[0] - b[0]),
   // motion blur sub-frames: more on whips, fewer where 3-D is expensive
   samples: (t) => { const u = WARP(SLOW(M.U(t))); return u > 13.9 && u < 15.5 ? 1 : (u > 5.2 && u < 5.8) || (u > 6.7 && u < 7.3) || (u > 7.7 && u < 8.1) ? 8 : u < 4 || (u > 7.9 && u < 14.4) ? 3 : 4; },
   async init(ctx, images) {
     IMG = images;
     await G.initGL({ exposure: 1.0 });
-    LAT = latticeSet(); PHONE = phoneSet();
-    const tp = await fetch('assets/miniapp/taps.json').then((r) => r.json());
-    const t3 = await fetch('assets/miniapp4/taps.json').then((r) => r.json()), tc = await fetch('assets/chat/taps.json').then((r) => r.json());
-    TAPS2 = [[13.5, tc.open.x, tc.open.y, true], [15.25, t3.pay.x, t3.pay.y], [16.1, t3.approvePay.x, t3.approvePay.y], [17.5, t3.claimNow.x, t3.claimNow.y], [18.25, t3.claim.x, t3.claim.y], [19, t3.approveClaim.x, t3.approveClaim.y]];
-    TAPS = [[9, tp.pay.x, tp.pay.y], [10.5, tp.approvePay.x, tp.approvePay.y], [12, tp.claimNow.x, tp.claimNow.y], [12.5, tp.claim.x, tp.claim.y], [13, tp.approveClaim.x, tp.approveClaim.y]];
+    LAT = latticeSet();
+    REC = await fetch('assets/app-rec/rec.json').then((r) => r.json());
+    IMG.chatTap = (await fetch('assets/chat/taps.json').then((r) => r.json())).open;
+    // every seek first loads the recorded Mini App frames it is about to draw
+    let seekFn = null;
+    Object.defineProperty(window, 'seek', { configurable: true, get: () => seekFn,
+      set: (f) => { seekFn = async (tt) => { await recEnsure(tt); return f(tt); }; } });
   },
   draw(ctx, r, rt) {
     RNOW = r;
     const uf = SLOW(r), t = M.TS(uf), u = WARP(uf);
     if (u < 4) sceneLattice(ctx, u, t);
     else if (uf < 12.5) sceneMachines(ctx, u);
-    else if (uf < 21.75) sceneApp2(ctx, uf, t);
+    else if (r < phR(PH_END)) sceneApp2(ctx, r, rt);
     else if (u < 16) { sceneFigures(ctx, u, t); if (u > 15.5) mark(ctx, W / 2, H * (P ? 0.36 : 0.32), FORMAT.pick({ '16x9': 150, '9x16': 190 }), u); }
     else endCard(ctx, u, t);
     // 14.0-14.35: the phone pulls away while the figures arrive

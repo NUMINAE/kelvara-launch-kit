@@ -2,16 +2,16 @@
 # requires-python = ">=3.10"
 # dependencies = ["librosa>=0.10", "numpy", "scipy", "soundfile"]
 # ///
-"""Kelvara launch: bespoke minimal-tech score. 120 BPM, 4/4, 72 beats = 36.0 s, A minor.
+"""Kelvara launch: bespoke minimal-tech score. 120 BPM, 4/4, 73 beats = 36.5 s, A minor.
 
     MOTION_REEL_SKILL=<skill> uv run kelvara/audio/score.py
 
-Beats here are real beats. HOLDS (mirrors film.js) maps the film's own beats onto them.
+Beats here are real beats (the same grid film.js draws on).
 b0-12     hook: sine blips climbing an A minor 9 arpeggio over a swelling pad, no drums
 b12-19.5  machines: soft kick on every beat, 16th ticks, sub bass on the offbeats
-b19.5-58.5 the Mini App: the groove continues, claps on 2 and 4, a blip answering every tap
-b58.5-65.5 figures: drums out, a tick roll and a riser into the end card
-b65.5-72 end card: one low kick, an open A minor 9 pad and a long tail
+b19.5-60  the Mini App: the groove continues, claps on 2 and 4, a blip answering every tap
+b60-66.5  figures: drums out, a tick roll and a riser into the end card
+b66.5-73  end card: one low kick, an open A minor 9 pad and a long tail
 
 Writes kelvara/audio/music.wav and kelvara/beats.json.
 """
@@ -41,20 +41,14 @@ HERE = Path(__file__).resolve().parent
 FILM = HERE.parent
 BPM = 120
 BEAT = 60 / BPM
-DUR = 36.0
-HOLDS = [[0, 0], [6, 2.9], [10, 3.75], [12, 5], [19.5, 12.5], [20.5, 12.95], [23.5, 13.05], [24.7, 13.6], [26, 14.25],
-         [30, 14.8], [31.4, 15.4], [34.8, 15.65], [36.2, 16.25], [38, 16.55], [38.6, 16.75], [42, 17.05], [43.4, 17.7],
-         [45.8, 17.8], [47.2, 18.45], [49.6, 18.55], [51, 19.15], [52.6, 19.45], [53.2, 19.7], [57.2, 21.15], [58.5, 21.75], [61.5, 23.25], [64.5, 24.4], [65.5, 25], [70.5, 30]]
-
-
-def FAST(f):
-    """film beat -> real beat"""
-    for (r0, f0), (r1, f1) in zip(HOLDS, HOLDS[1:]):
-        if f <= f1:
-            return r0 + (f - f0) / (f1 - f0) * (r1 - r0)
-    return HOLDS[-1][0] + f - HOLDS[-1][1]
+DUR = 36.5
 N = int(SR * DUR)
-seed(20261126)
+PH0 = 9.75   # the phone scene starts here (seconds); mirrors film.js
+
+
+def PH(sec):
+    """phone-scene seconds -> real beat"""
+    return (PH0 + sec) * 2
 
 
 def T(b):
@@ -104,11 +98,11 @@ def main():
     for i, nt in enumerate(arp):
         music.add(sine_blip(nt, 0.32), i, 0.32, pan=(-0.35 if i % 2 else 0.35))
     music.add(sine_pad(["A2", "E3", "C4"], T(12.3), attack=3.0, release=0.5), 0, 0.42)
-    music.add(sine_pad(["A3", "C4", "E4", "B4"], T(4), attack=1.2, release=0.3), 6, 0.18)   # under the held headline
+    music.add(sine_pad(["A3", "C4", "E4", "B4"], T(4.5), attack=1.0, release=0.4), 4, 0.18)   # under the held headline
     fx.add(riser(T(2)), 10, 0.14)
 
-    # ---- groove b12-58.5
-    G0, G1 = 12, 58.5
+    # ---- groove b12-60
+    G0, G1 = 12, 60
     for b in range(G0, int(G1)):
         drums.add(kick(soft=True), b, 0.95)
     for k in range(G0 * 4, int(G1 * 4) - 1):
@@ -125,21 +119,21 @@ def main():
     for b in np.arange(G0, 19.5, 0.5):   # the machines' own pulse
         music.add(sine_blip(["A5", "E5", "C6", "E5"][int(b * 2) % 4], 0.12), b, 0.12, pan=-0.3)
     # blips answering the phone: chat tap, pay, approve, allocated, claim now, claim, approve, claimed
-    for f, nt in ((13.5, "E6"), (15.25, "C6"), (16.1, "E6"), (16.7, "A6"), (17.5, "B5"), (18.25, "C6"), (19.0, "E6"), (19.6, "A6")):
-        music.add(sine_blip(nt, 0.22, 0.4), FAST(f), 0.22, pan=0.3)
+    for sec, nt in ((2.6, "E6"), (5.0, "C6"), (6.5, "E6"), (9.6, "A6"), (11.4, "B5"), (13.0, "C6"), (14.4, "E6"), (17.5, "A6")):
+        music.add(sine_blip(nt, 0.22, 0.4), PH(sec), 0.22, pan=0.3)
 
-    # ---- figures b58.5-65.5: drums out, a tick roll and a riser that lands on the end card
-    F0, F1 = 58.5, 65.5
+    # ---- figures b60-66.5: drums out, a tick roll and a riser that lands on the end card
+    F0, F1 = 60, 66.5
     for k in range(int(F0 * 8), int(F1 * 8)):
         b = k / 8
         drums.add(tick(0.02, 5000 + (b - F0) / (F1 - F0) * 5000), b, 0.06 + 0.1 * (b - F0) / (F1 - F0), pan=(-0.4 if k % 2 else 0.4))
     music.add(sine_pad(["E3", "A3", "B3", "E4"], T(F1 - F0 + 0.1), attack=0.3, release=0.1), F0, 0.3)
     fx.add(riser(T(2)), F1 - 2, 0.22)
 
-    # ---- end card b65.5-72
+    # ---- end card b66.5-73
     drums.add(kick(), F1, 1.0)
     bass.add(sub_drop(1.8, 70, 34), F1, 0.6)
-    music.add(sine_pad(["A2", "E3", "B3", "C4", "G4"], T(72 - F1), attack=0.02, release=1.6), F1, 0.5)
+    music.add(sine_pad(["A2", "E3", "B3", "C4", "G4"], T(73 - F1), attack=0.02, release=1.6), F1, 0.5)
     for d, nt in ((0.5, "E6"), (1, "B5"), (1.5, "A5"), (2.5, "E5"), (3.5, "B4")):
         music.add(sine_blip(nt, 0.7, 0.2), F1 + d, 0.16, pan=0.2)
 
@@ -160,12 +154,12 @@ def main():
     # ---- grid: designed at 120 bpm; measured on a click stem of the beat positions so the
     # drum-less hook still anchors the grid
     click = np.zeros(N)
-    for b in range(72):
+    for b in range(73):
         s = int(T(b) * SR)
         click[s:s + 400] += np.hanning(800)[400:] * np.sign(np.sin(np.arange(400)))
-    grid = measure_beats(click, SR, BPM, n_beats=73)
+    grid = measure_beats(click, SR, BPM, n_beats=74)
     grid.update({"designed_bpm": BPM, "downbeats": grid["beats"][::4],
-                 "sections": {"hook": [0, 12], "machines": [12, 19.5], "miniapp": [19.5, 58.5], "figures": [58.5, 65.5], "end": [65.5, 72]},
+                 "sections": {"hook": [0, 12], "machines": [12, 19.5], "miniapp": [19.5, 60], "figures": [60, 66.5], "end": [66.5, 73]},
                  "source": "kelvara/audio/score.py, synthesized at 120 bpm"})
     (FILM / "beats.json").write_text(json.dumps(grid, indent=1))
     print(f"beats: {grid['bpm']} bpm, offset {grid['offset'] * 1000:.1f} ms, period {grid['period']:.4f}")
