@@ -29,7 +29,12 @@ export function rise(ctx, str, x, y, u, u0, { size = 120, weight = 700, family =
     const k = springU(u, u0 + j * stagger, cfg);
     if (k <= 0.001) return;
     let yy = y + (1 - k) * size * 1.1;
-    if (out != null) yy -= E.inCubic(prog(u, out + j * stagger * 0.5, out + outLen + j * stagger * 0.5)) * size * 1.3;
+    if (out != null) {
+      // exit far enough that descenders (p, y) clear the line's window too, then stop drawing
+      const ko = E.inCubic(prog(u, out + j * stagger * 0.5, out + outLen + j * stagger * 0.5));
+      if (ko >= 1) return;
+      yy -= ko * size * 1.7;
+    }
     glyph(ctx, g.ch, x0 + g.cx, yy, f, color);
   });
   ctx.restore();
