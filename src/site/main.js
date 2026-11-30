@@ -180,6 +180,63 @@ function startHow() {
   pick();
 }
 
+/* ── presale calculator: simulated, 0.08 USDT per KVRA, 20% at launch then 10% a month ── */
+function startCalc() {
+  const box = $('[data-calc]');
+  if (!box) return;
+  const PRICE = 0.08, MIN = 50, MAX = 10000;
+  const MONTHS = ['15 Jan 2027', '15 Feb 2027', '15 Mar 2027', '15 Apr 2027', '15 May 2027', '15 Jun 2027', '15 Jul 2027', '15 Aug 2027', '15 Sep 2027'];
+  const SHARE = [0.2, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1];
+  const input = $('#calc-amt', box), range = $('.calc-range', box), hint = $('#calc-hint', box);
+  const chips = $$('[data-calc-amt]', box), bars = $('[data-calc-bars]', box), read = $('[data-calc-read]', box);
+  const kvOut = $('[data-calc-kv]', box), tg = $('[data-calc-tg]', box), web = $('[data-calc-web]', box);
+  const fmt = (n, d = 0) => n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const top = Math.max(...SHARE);
+  bars.innerHTML = SHARE.map((s, i) => `<button type="button" data-i="${i}" style="--h:${(s / top) * 100}%" aria-label="${MONTHS[i]}"><em></em><span>${MONTHS[i].split(' ')[1]}</span></button>`).join('');
+  const barEls = $$('button', bars);
+  let usdt = 1000, pick = 0;
+
+  function show() {
+    const kv = usdt / PRICE;
+    kvOut.textContent = fmt(kv);
+    let cum = 0;
+    for (let i = 0; i <= pick; i++) cum += SHARE[i];
+    read.innerHTML = `<b>${MONTHS[pick]}</b> · +${fmt(kv * SHARE[pick])} KVRA unlocks<br>${fmt(kv * cum)} KVRA unlocked by then (${Math.round(cum * 100)}%)`;
+    barEls.forEach((b, i) => { b.classList.toggle('on', i === pick); b.setAttribute('aria-pressed', i === pick ? 'true' : 'false'); });
+    chips.forEach((c) => c.classList.toggle('on', Number(c.dataset.calcAmt) === usdt));
+    range.value = String(Math.min(MAX, Math.max(MIN, usdt)));
+    range.style.setProperty('--p', `${((range.value - MIN) / (MAX - MIN)) * 100}%`);
+    const whole = Math.round(usdt);
+    tg.href = `https://t.me/KelvaraLaunchBot/app?startapp=amt_${whole}`;
+    web.href = `app/?amt=${whole}`;
+  }
+  function set(v, from) {
+    if (!isFinite(v)) return;
+    const inRange = v >= MIN && v <= MAX;
+    hint.classList.toggle('warn', !inRange);
+    hint.textContent = inRange ? 'From 50 to 10,000 USDT' : (v < MIN ? 'The minimum is 50 USDT' : 'The maximum is 10,000 USDT');
+    usdt = Math.min(MAX, Math.max(MIN, v));
+    if (from !== 'input') input.value = fmt(usdt);
+    show();
+  }
+  input.addEventListener('input', () => {
+    const v = parseFloat(input.value.replace(/[^0-9.]/g, ''));
+    if (isFinite(v)) set(v, 'input');
+  });
+  input.addEventListener('blur', () => set(usdt));
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') input.blur(); });
+  range.addEventListener('input', () => set(Number(range.value)));
+  chips.forEach((c) => c.addEventListener('click', () => set(Number(c.dataset.calcAmt))));
+  barEls.forEach((b) => b.addEventListener('click', () => { pick = Number(b.dataset.i); show(); }));
+  bars.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    pick = Math.min(8, Math.max(0, pick + (e.key === 'ArrowRight' ? 1 : -1)));
+    show(); barEls[pick].focus();
+  });
+  show();
+}
+
 /* ── launch film: poster first, plays with sound on click, scene list seeks ── */
 function startFilm() {
   const box = $('[data-film]');
@@ -241,5 +298,6 @@ startScroll();
 startTilt();
 startHow();
 startFilm();
+startCalc();
 const gl = $('#gl');
 if (gl) startLattice(gl);

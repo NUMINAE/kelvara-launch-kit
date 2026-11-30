@@ -58,6 +58,11 @@ function haptic(kind: 'light' | 'success' | 'error' = 'light') {
     else tg.HapticFeedback.notificationOccurred(kind);
   } catch { /* older clients */ }
 }
+// Amount carried over from the landing page calculator (startapp=amt_1000 in Telegram, ?amt=1000 in the browser).
+function presetAmount(raw: string) {
+  const v = Math.round(Number(raw));
+  if (isFinite(v) && v >= 50 && v <= 10000) S.amount = v;
+}
 if (inTelegram) {
   try {
     tg.ready();
@@ -67,11 +72,14 @@ if (inTelegram) {
     tg.BackButton.onClick(() => back());
     const sp = tg.initDataUnsafe?.start_param;
     if (typeof sp === 'string' && sp.startsWith('ref_')) S.ref = sp;
+    else if (typeof sp === 'string' && sp.startsWith('amt_')) presetAmount(sp.slice(4));
   } catch { /* ignore */ }
 }
 document.documentElement.classList.toggle('in-tg', inTelegram);
 // ?present=1: presentation mode for the launch ad. Hides the demo/testnet switch and the demo-only notes.
 const PRESENT = new URLSearchParams(location.search).has('present');
+const AMT_PARAM = new URLSearchParams(location.search).get('amt');
+if (!inTelegram && AMT_PARAM) presetAmount(AMT_PARAM);
 document.documentElement.classList.toggle('present', PRESENT);
 
 /* ───────────── storage (demo only) ───────────── */

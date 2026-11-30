@@ -180,6 +180,41 @@
       <p class="fine">Presale price 0.08 USDT per KVRA · round 2 of 3</p>
     </div>
   </div>
+  <div class="calc" id="calc" data-calc>
+    <div class="calc-head">
+      <p class="label" data-reveal>Presale calculator</p>
+      <h3 class="calc-title" data-reveal>Work out your allocation.</h3>
+      <p class="calc-sim" data-reveal><i></i>Simulated · concept project · nothing for sale</p>
+    </div>
+    <div class="calc-grid">
+      <div class="calc-panel" data-reveal>
+        <label class="calc-k" for="calc-amt">You pay</label>
+        <div class="calc-amt"><input id="calc-amt" inputmode="decimal" autocomplete="off" value="1,000" aria-describedby="calc-hint"><span>USDT</span></div>
+        <p class="calc-hint" id="calc-hint">From 50 to 10,000 USDT</p>
+        <div class="calc-chips" role="group" aria-label="Quick amounts">
+          <button type="button" data-calc-amt="100">100</button><button type="button" data-calc-amt="500">500</button><button type="button" data-calc-amt="1000">1,000</button><button type="button" data-calc-amt="5000">5,000</button>
+        </div>
+        <input class="calc-range" type="range" min="50" max="10000" step="50" value="1000" aria-label="Amount in USDT">
+        <ul class="calc-rows">
+          <li><span>Price</span><b>0.08 USDT</b></li>
+          <li><span>Round</span><b>2 of 3</b></li>
+          <li><span>Token launch</span><b>15 Jan 2027</b></li>
+          <li><span>Unlock</span><b>20% at launch, 10% monthly</b></li>
+        </ul>
+      </div>
+      <div class="calc-panel calc-out" data-reveal style="--i:1">
+        <p class="calc-k">You get</p>
+        <p class="calc-big"><b data-calc-kv>12,500</b><small>KVRA</small></p>
+        <div class="calc-bars" data-calc-bars role="group" aria-label="Monthly unlock. Choose a month to see the amount."></div>
+        <p class="calc-read" data-calc-read aria-live="polite"></p>
+        <div class="calc-cta">
+          <a class="btn primary" data-calc-tg href="https://t.me/KelvaraLaunchBot/app?startapp=amt_1000" target="_blank" rel="noopener">Open in Telegram</a>
+          <a class="calc-web" data-calc-web href="app/?amt=1000">or try the demo in your browser</a>
+        </div>
+      </div>
+    </div>
+    <p class="calc-fine">Figures are simulated. Kelvara is a concept project by Numinae. Not a real token, nothing for sale. The Mini App runs in demo or on TON testnet only.</p>
+  </div>
 </section>
 
 <section class="sec" id="roadmap">
