@@ -180,6 +180,59 @@ function startHow() {
   pick();
 }
 
+/* ── launch film: poster first, plays with sound on click, scene list seeks ── */
+function startFilm() {
+  const box = $('[data-film]');
+  if (!box) return;
+  const video = $('video', box), btn = $('.film-play', box);
+  const jumps = $$('[data-film-t]');
+  const tall = window.matchMedia('(max-width:820px)');
+  let loaded = '', hold = 0;
+  const pickPoster = () => { if (!loaded) video.poster = tall.matches ? video.dataset.tallPoster : video.dataset.widePoster; };
+  tall.addEventListener('change', pickPoster);
+  pickPoster();
+  // The cut is chosen once, on first play: 9:16 on phones, 16:9 everywhere else.
+  function play(at) {
+    if (!loaded) {
+      loaded = tall.matches ? video.dataset.tall : video.dataset.wide;
+      video.src = loaded;
+      video.controls = true;
+    }
+    if (at != null) {
+      if (video.readyState >= 1) video.currentTime = at;
+      else video.addEventListener('loadedmetadata', () => { video.currentTime = at; }, { once: true });
+    }
+    box.classList.add('playing');
+    const p = video.play();
+    if (p) p.catch(() => {});
+  }
+  btn.addEventListener('click', () => play());
+  jumps.forEach((b) => b.addEventListener('click', () => {
+    hold = performance.now() + 1500;
+    play(parseFloat(b.dataset.filmT));
+    if (tall.matches || window.innerWidth <= 1000) box.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+  }));
+  const mark = () => {
+    const t = video.currentTime + 0.05;
+    let cur = -1;
+    if (loaded) jumps.forEach((b, i) => { if (t >= parseFloat(b.dataset.filmT)) cur = i; });
+    jumps.forEach((b, i) => b.classList.toggle('on', i === cur));
+  };
+  video.addEventListener('timeupdate', mark);
+  video.addEventListener('seeked', mark);
+  video.addEventListener('ended', () => {
+    box.classList.remove('playing');
+    video.controls = false;
+    video.removeAttribute('src');
+    video.load();
+    loaded = '';
+    pickPoster();
+    mark();
+  });
+  // Stop the film when it scrolls out of view (not while a scene button is scrolling it into view).
+  new IntersectionObserver(([e]) => { if (!e.isIntersecting && !video.paused && performance.now() > hold) video.pause(); }, { threshold: 0.1 }).observe(box);
+}
+
 startData();
 startFeed();
 startBars();
@@ -187,5 +240,6 @@ startReveals();
 startScroll();
 startTilt();
 startHow();
+startFilm();
 const gl = $('#gl');
 if (gl) startLattice(gl);
