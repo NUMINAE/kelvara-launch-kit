@@ -398,3 +398,9 @@ h3{font-stretch:112%;font-size:clamp(19px,1.6vw,24px);font-weight:700;letter-spa
 .vest-read{margin-top:14px;min-height:3.2em;font-family:var(--mono);font-size:13px;color:var(--mut);line-height:1.6}
 .vest-read b{color:var(--acc);font-weight:500}
 @media (max-width:900px){.vest-panel{grid-template-columns:1fr}.vest-donut{max-width:220px}}
+
+/* Token section: the roles run as one row now the unlock schedule carries the donut */
+.token-grid.roles-only{display:block}
+.roles-only .roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.roles-only .roles li{padding-bottom:0}
+@media (max-width:900px){.roles-only .roles{grid-template-columns:1fr;gap:34px}}
