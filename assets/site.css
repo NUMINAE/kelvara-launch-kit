@@ -365,3 +365,36 @@ h3{font-stretch:112%;font-size:clamp(19px,1.6vw,24px);font-weight:700;letter-spa
 @media (max-width:900px){.calc-grid{grid-template-columns:1fr}}
 @media (max-width:520px){.calc-bars{height:150px;gap:5px}.calc-bars span{font-size:9.5px}.calc-cta .btn{width:100%}.calc-web{width:100%;text-align:center}}
 @media (max-width:400px){.calc-rows li{font-size:14px}.calc-rows b{font-size:12.5px}}
+
+/* unlock schedule */
+.vest{margin-top:clamp(70px,9vw,120px)}
+.vest-head .label{margin-bottom:14px}
+.vest-title{font-size:clamp(30px,3.2vw,48px);font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.vest-intro{margin-top:14px;max-width:58ch;color:var(--mut)}
+.vest-panel{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.6fr);gap:clamp(28px,4vw,48px);align-items:center;margin-top:36px;border-radius:28px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015));padding:clamp(20px,3vw,36px)}
+.vest-left,.vest-right{min-width:0}
+.vest-donut{display:block;width:100%;max-width:250px;margin:0 auto}
+.vest-donut circle{cursor:pointer;transition:opacity .35s,stroke-width .35s var(--ease)}
+.vest-donut .mid1{font-size:30px;font-weight:800;fill:var(--fg)}
+.vest-donut .mid2{font-family:var(--mono);font-size:11px;fill:var(--mut)}
+.vest-legend{display:grid;gap:4px;margin-top:22px}
+.vest-legend button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border-radius:12px;font-size:14px;cursor:pointer;transition:background .25s,box-shadow .25s}
+.vest-legend button::before{content:"";flex:none;width:12px;height:12px;border-radius:4px;background:var(--c)}
+.vest-legend span{flex:1}
+.vest-legend b{font-family:var(--mono);font-weight:500;color:var(--mut)}
+.vest-legend button[aria-pressed="true"]{background:rgba(255,178,36,.08);box-shadow:inset 0 0 0 1px rgba(255,178,36,.45)}
+.vest-legend button:focus-visible{box-shadow:inset 0 0 0 2px #fff}
+@media (hover:hover){.vest-legend button:hover{background:rgba(255,255,255,.05)}}
+.vest-terms{font-size:clamp(20px,2vw,26px);font-weight:700;line-height:1.25;margin-top:6px}
+.vest-chart{margin-top:18px;touch-action:pan-y}
+.vest-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.vest-chart text{font-family:var(--mono);font-size:12px;fill:var(--mut)}
+.vest-chart .grid{stroke:rgba(255,255,255,.08)}
+.vest-chart .other{fill:none;stroke:rgba(255,255,255,.14);stroke-width:1.5}
+.vest-chart .main{fill:none;stroke-width:3;stroke-linejoin:round}
+.vest-chart .fill{opacity:.14}
+.vest-chart .cur line{stroke:#fff;stroke-opacity:.55;stroke-dasharray:3 4}
+.vest-chart .cur circle{stroke:#0b0c0e;stroke-width:3}
+.vest-read{margin-top:14px;min-height:3.2em;font-family:var(--mono);font-size:13px;color:var(--mut);line-height:1.6}
+.vest-read b{color:var(--acc);font-weight:500}
+@media (max-width:900px){.vest-panel{grid-template-columns:1fr}.vest-donut{max-width:220px}}

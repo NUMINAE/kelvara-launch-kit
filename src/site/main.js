@@ -180,6 +180,113 @@ function startHow() {
   pick();
 }
 
+/* ── unlock schedule: donut + legend pick a group, its unlock line lights up (simulated terms) ── */
+function startVest() {
+  const box = $('[data-vest]');
+  if (!box) return;
+  const M = 48;
+  const G = [
+    { n: 'Community and presale', p: 30, c: '#ffb224', tge: 0.2, cliff: 0, months: 8, terms: '20% at launch, then monthly over 8 months', note: '20% unlocks at launch on 15 Jan 2027. Fully unlocked Sep 2027.' },
+    { n: 'Network rewards', p: 28, c: '#f2efe8', tge: 0, cliff: 0, months: 48, terms: 'Monthly over 48 months', note: 'Paid out to relays a little each month from launch. Fully unlocked Jan 2031.' },
+    { n: 'Team', p: 18, c: '#b47a10', tge: 0, cliff: 12, months: 36, terms: '12-month cliff, then monthly over 36 months', note: 'Nothing unlocks until the cliff ends in Jan 2028. Fully unlocked Jan 2031.' },
+    { n: 'Treasury', p: 14, c: '#8b8d92', tge: 0.1, cliff: 0, months: 36, terms: '10% at launch, then monthly over 36 months', note: '10% unlocks at launch. Fully unlocked Jan 2030.' },
+    { n: 'Investors', p: 10, c: '#6d7077', tge: 0, cliff: 6, months: 18, terms: '6-month cliff, then monthly over 18 months', note: 'Nothing unlocks until the cliff ends in Jul 2027. Fully unlocked Jan 2029.' },
+  ];
+  const share = (g, t) => Math.min(1, g.tge + (t > g.cliff ? (1 - g.tge) * Math.min(1, (t - g.cliff) / g.months) : 0));
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const when = (t) => `${MON[t % 12]} ${2027 + Math.floor(t / 12)}`;
+  const fmt = (n) => n.toLocaleString('en-US', { maximumFractionDigits: 1 });
+  const donut = $('[data-vest-donut]', box), legend = $('[data-vest-legend]', box), chart = $('[data-vest-chart]', box);
+  const kEl = $('[data-vest-k]', box), termsEl = $('[data-vest-terms]', box), read = $('[data-vest-read]', box);
+  const NS = 'http://www.w3.org/2000/svg';
+  let sel = 2, svg = null, geo = null;
+
+  // donut
+  const C = 2 * Math.PI * 80;
+  let off = 0;
+  donut.innerHTML = G.map((g, i) => {
+    const s = `<circle data-i="${i}" r="80" cx="100" cy="100" fill="none" stroke="${g.c}" stroke-dasharray="${(g.p / 100) * C - 3} ${C}" stroke-dashoffset="${(-off / 100) * C}" transform="rotate(-90 100 100)"><title>${g.n} ${g.p}%</title></circle>`;
+    off += g.p;
+    return s;
+  }).join('') + '<text class="mid1" x="100" y="99" text-anchor="middle"></text><text class="mid2" x="100" y="121" text-anchor="middle"></text>';
+  legend.innerHTML = G.map((g, i) => `<li><button type="button" data-i="${i}" style="--c:${g.c}" aria-pressed="false"><span>${g.n}</span><b>${g.p}%</b></button></li>`).join('');
+
+  function draw() {
+    const W = Math.max(280, Math.round(chart.clientWidth || 600));
+    const small = W < 520;
+    const H = small ? Math.round(W * 0.78) : Math.round(W * 0.38);
+    const PL = small ? 40 : 48, PR = 10, PT = 12, PB = 30;
+    const x = (t) => PL + ((W - PL - PR) * t) / M;
+    const y = (v) => H - PB - (H - PB - PT) * v;
+    geo = { W, H, PL, PR, PT, PB, x, y };
+    let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Unlock lines for each group over 48 months">`;
+    [0, 0.25, 0.5, 0.75, 1].forEach((v) => { s += `<line class="grid" x1="${PL}" x2="${W - PR}" y1="${y(v)}" y2="${y(v)}"/><text x="${PL - 8}" y="${y(v) + 4}" text-anchor="end">${v * 100}%</text>`; });
+    const yrs = small ? [0, 24, 48] : [0, 12, 24, 36, 48];
+    yrs.forEach((t, k) => { s += `<text x="${x(t)}" y="${H - 8}" text-anchor="${k === 0 ? 'start' : k === yrs.length - 1 ? 'end' : 'middle'}">${small ? when(t) : `Jan ${String(27 + t / 12)}`}</text>`; });
+    G.forEach((g, i) => {
+      const pts = Array.from({ length: M + 1 }, (_, t) => `${x(t).toFixed(1)},${y(share(g, t)).toFixed(1)}`).join(' ');
+      s += `<polyline data-l="${i}" class="other" points="${pts}"/>`;
+    });
+    s += '<polygon class="fill"/><polyline class="main"/><g class="cur" style="display:none"><line/><circle r="6"/></g></svg>';
+    chart.innerHTML = s;
+    svg = $('svg', chart);
+    paint();
+  }
+
+  function paint() {
+    const g = G[sel];
+    $$('circle[data-i]', donut).forEach((c, i) => { c.setAttribute('stroke-width', i === sel ? 30 : 22); c.style.opacity = i === sel ? 1 : 0.35; });
+    $('.mid1', donut).textContent = `${g.p}%`;
+    $('.mid2', donut).textContent = g.n.length > 16 ? g.n.split(' ')[0] : g.n;
+    $$('button', legend).forEach((b, i) => b.setAttribute('aria-pressed', i === sel ? 'true' : 'false'));
+    kEl.textContent = `${g.n} · ${g.p * 10}M KVRA`;
+    termsEl.textContent = g.terms;
+    read.textContent = g.note;
+    if (!svg) return;
+    const { x, y } = geo;
+    const pts = Array.from({ length: M + 1 }, (_, t) => [x(t), y(share(g, t))]);
+    const line = pts.map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' ');
+    const main = $('.main', svg), fill = $('.fill', svg);
+    main.setAttribute('points', line); main.setAttribute('stroke', g.c);
+    fill.setAttribute('points', `${x(0)},${y(0)} ${line} ${x(M)},${y(0)}`); fill.setAttribute('fill', g.c);
+    $$('[data-l]', svg).forEach((l) => { l.style.display = Number(l.dataset.l) === sel ? 'none' : ''; });
+  }
+
+  function pick(i) { sel = i; if (svg) $('.cur', svg).style.display = 'none'; paint(); }
+  donut.addEventListener('click', (e) => { const c = e.target.closest('circle[data-i]'); if (c) pick(Number(c.dataset.i)); });
+  legend.addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) pick(Number(b.dataset.i)); });
+  legend.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    pick((sel + (e.key === 'ArrowDown' ? 1 : G.length - 1)) % G.length);
+    $$('button', legend)[sel].focus();
+  });
+
+  // scrub along the chart to read any month
+  function scrub(clientX) {
+    if (!svg) return;
+    const r = svg.getBoundingClientRect();
+    const px = ((clientX - r.left) / r.width) * geo.W;
+    const t = Math.round(Math.min(M, Math.max(0, ((px - geo.PL) / (geo.W - geo.PL - geo.PR)) * M)));
+    const g = G[sel], v = share(g, t);
+    const cur = $('.cur', svg);
+    cur.style.display = '';
+    const l = $('line', cur), c = $('circle', cur);
+    l.setAttribute('x1', geo.x(t)); l.setAttribute('x2', geo.x(t)); l.setAttribute('y1', geo.PT); l.setAttribute('y2', geo.H - geo.PB);
+    c.setAttribute('cx', geo.x(t)); c.setAttribute('cy', geo.y(v)); c.setAttribute('fill', g.c);
+    read.innerHTML = `<b>${when(t)}</b> · ${Math.round(v * 100)}% of ${g.n.toLowerCase()} unlocked<br>${fmt(g.p * 10 * v)}M of ${g.p * 10}M KVRA`;
+  }
+  function endScrub() { if (svg) $('.cur', svg).style.display = 'none'; read.textContent = G[sel].note; }
+  chart.addEventListener('pointermove', (e) => scrub(e.clientX));
+  chart.addEventListener('pointerdown', (e) => scrub(e.clientX));
+  // On touch the reading stays until another tap; with a mouse it clears when the pointer leaves.
+  chart.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') endScrub(); });
+
+  draw();
+  let rt = 0;
+  new ResizeObserver(() => { cancelAnimationFrame(rt); rt = requestAnimationFrame(draw); }).observe(chart);
+}
+
 /* ── presale calculator: simulated, 0.08 USDT per KVRA, 20% at launch then 10% a month ── */
 function startCalc() {
   const box = $('[data-calc]');
@@ -299,5 +406,6 @@ startTilt();
 startHow();
 startFilm();
 startCalc();
+startVest();
 const gl = $('#gl');
 if (gl) startLattice(gl);
