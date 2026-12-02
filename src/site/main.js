@@ -180,6 +180,25 @@ function startHow() {
   pick();
 }
 
+/* ── trust: copy contract addresses ── */
+function startTrust() {
+  $$('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+    const text = b.dataset.copy;
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+      const t = document.createElement('textarea');
+      t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+      t.remove();
+    }
+    b.textContent = ok ? 'Copied' : 'Copy failed';
+    b.classList.toggle('done', ok);
+    clearTimeout(b._t);
+    b._t = setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('done'); }, 1800);
+  }));
+}
+
 /* ── unlock schedule: donut + legend pick a group, its unlock line lights up (simulated terms) ── */
 function startVest() {
   const box = $('[data-vest]');
@@ -407,5 +426,6 @@ startHow();
 startFilm();
 startCalc();
 startVest();
+startTrust();
 const gl = $('#gl');
 if (gl) startLattice(gl);

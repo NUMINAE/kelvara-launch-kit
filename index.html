@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=2a97e32392">
+<link rel="stylesheet" href="assets/site.css?v=68fea1349c">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -229,10 +229,50 @@
   </ol>
 </section>
 
+<section class="sec" id="trust">
+  <p class="label" data-reveal>05 / Trust</p>
+  <h2 data-reveal="clip">What you can check.</h2>
+  <p class="intro" data-reveal>The contracts, their status and who would run Kelvara, stated plainly.</p>
+  <div class="trust-grid">
+    <div class="trust-stack">
+        <div class="trust-card trust-ctr" data-reveal style="--i:0">
+          <div class="trust-ctr-top"><div><p class="trust-k">Sale contract</p><h3>Kelvara sale</h3></div><span class="trust-pill"><i></i>Not deployed yet</span></div>
+          <div class="trust-addr"><code>kQDp7b7V64-QB6TWwDqn6jd5k674LsjknRuejsdD_KQ_UGXm</code><button type="button" data-copy="kQDp7b7V64-QB6TWwDqn6jd5k674LsjknRuejsdD_KQ_UGXm" aria-label="Copy the kelvara sale address">Copy</button></div>
+          <p class="trust-links"><a href="https://testnet.tonviewer.com/kQDp7b7V64-QB6TWwDqn6jd5k674LsjknRuejsdD_KQ_UGXm" target="_blank" rel="noopener">Tonviewer testnet ↗</a><a href="https://github.com/NUMINAE/kelvara-launch-kit/blob/main/contracts/kelvara.tact" target="_blank" rel="noopener">Source code ↗</a></p>
+        </div>
+        <div class="trust-card trust-ctr" data-reveal style="--i:1">
+          <div class="trust-ctr-top"><div><p class="trust-k">Payment token</p><h3>Test USDT</h3></div><span class="trust-pill"><i></i>Not deployed yet</span></div>
+          <div class="trust-addr"><code>kQDH-SNdtfh8EeWv7pwluRiBILdlvo2Bx-c8PL0x1zStkL8Y</code><button type="button" data-copy="kQDH-SNdtfh8EeWv7pwluRiBILdlvo2Bx-c8PL0x1zStkL8Y" aria-label="Copy the test usdt address">Copy</button></div>
+          <p class="trust-links"><a href="https://testnet.tonviewer.com/kQDH-SNdtfh8EeWv7pwluRiBILdlvo2Bx-c8PL0x1zStkL8Y" target="_blank" rel="noopener">Tonviewer testnet ↗</a><a href="https://github.com/NUMINAE/kelvara-launch-kit/blob/main/contracts/kelvara.tact" target="_blank" rel="noopener">Source code ↗</a></p>
+        </div>
+    </div>
+    <div class="trust-card" data-reveal style="--i:1">
+      <p class="trust-k">Status</p>
+      <ul class="trust-checks">
+        <li><span class="ic ok" aria-hidden="true">✓</span><div><b>Testnet only</b><span>Test USDT from a faucet. No real money can be sent.</span></div></li>
+        <li><span class="ic ok" aria-hidden="true">✓</span><div><b>Open source</b><span>Contracts in Tact, 288 lines, in the <a href="https://github.com/NUMINAE/kelvara-launch-kit/blob/main/contracts/kelvara.tact" target="_blank" rel="noopener">public repo</a>.</span></div></li>
+        <li><span class="ic ok" aria-hidden="true">✓</span><div><b>10 emulator checks pass</b><span>Pay, claim, double claim, wrong sender, over-balance and more. <a href="https://github.com/NUMINAE/kelvara-launch-kit/blob/main/tests/flow.test.ts" target="_blank" rel="noopener">See the tests</a>.</span></div></li>
+        <li><span class="ic no" aria-hidden="true">✕</span><div><b>Not audited</b><span>No security review. Do not reuse this code with real funds.</span></div></li>
+        <li><span class="ic wait" aria-hidden="true">…</span><div><b>Testnet run pending</b><span>The contracts deploy the first time someone uses them on TON testnet.</span></div></li>
+      </ul>
+    </div>
+    <div class="trust-card trust-team" data-reveal style="--i:2">
+      <p class="trust-k">Team</p>
+      <ul class="trust-people">
+          <li class="trust-person"><span class="trust-av " aria-hidden="true">MI</span><div><b>Mara Ilves</b><span>Protocol lead</span></div></li>
+          <li class="trust-person"><span class="trust-av g2" aria-hidden="true">DK</span><div><b>Dario Kenn</b><span>Smart contracts</span></div></li>
+          <li class="trust-person"><span class="trust-av g3" aria-hidden="true">LS</span><div><b>Lena Saar</b><span>Relay network</span></div></li>
+          <li class="trust-person"><span class="trust-av g4" aria-hidden="true">TR</span><div><b>Tomas Reyn</b><span>Product and design</span></div></li>
+      </ul>
+      <p class="trust-fict">Fictional team. These people do not exist; Kelvara is a concept project by Numinae.</p>
+    </div>
+  </div>
+</section>
+
 <section class="sec film-sec" id="film">
   <div class="film-grid">
     <div class="film-copy">
-      <p class="label" data-reveal>05 / Launch film</p>
+      <p class="label" data-reveal>06 / Launch film</p>
       <h2 data-reveal="clip">The launch, in 36 seconds.</h2>
       <p class="intro" data-reveal>The ad that goes out with the presale. Every frame is drawn in code, and the phone in it runs the real Mini App.</p>
       <ol class="film-list" data-reveal>
@@ -262,7 +302,7 @@
 
 <section class="sec join" id="join">
   <div class="join-copy">
-    <p class="label" data-reveal>06 / Join</p>
+    <p class="label" data-reveal>07 / Join</p>
     <h2 data-reveal="clip">Three taps in Telegram.</h2>
     <ol class="taps">
       <li data-reveal><span class="n">1</span><div><h3>Open the Mini App</h3><p>It runs inside Telegram. Nothing to install.</p></div></li>
@@ -303,6 +343,6 @@
   <p class="foot-word" aria-hidden="true">KELVARA</p>
 </footer>
 
-<script src="assets/site.js?v=e778318a98" defer></script>
+<script src="assets/site.js?v=6db7b53c45" defer></script>
 </body>
 </html>
