@@ -1,10 +1,16 @@
 // Kelvara Mini App · concept project by Numinae.
 // Demo mode needs no wallet and moves nothing. Testnet mode talks to TON testnet only.
-import { Address, beginCell } from '@ton/core';
-import {
-  contracts, faucetMessages, payMessages, claimMessages, usdtWalletOf, kvraWalletOf,
-  friendly, kvraFor, Kit, USDT_UNIT, KVRA_UNIT, FAUCET_AMOUNT, TcMessage,
-} from './chain';
+// Type-only imports: erased at build time, so Demo mode never loads the TON libraries.
+import type { Address } from '@ton/core';
+import type { Kit, TcMessage } from './chain';
+
+/* The TON libraries and contract wrappers load on first use of Testnet mode. */
+type Net = typeof import('./net');
+let NET: Net | null = null;
+async function net(): Promise<Net> {
+  if (!NET) NET = await import('./net');
+  return NET;
+}
 
 /* ───────────── constants ───────────── */
 const BOT = 'KelvaraLaunchBot';
@@ -15,6 +21,7 @@ const EXPLORER = 'https://testnet.tonviewer.com/';
 const LAUNCH = Date.UTC(2027, 0, 15, 12, 0, 0);
 const CAP = 25_000_000;
 const PRICE = 0.08;
+const FAUCET_TUSDT = 1000; // one faucet tap, same as FAUCET_AMOUNT in chain.ts
 
 type Mode = 'demo' | 'testnet';
 type Tab = 'presale' | 'allocation' | 'activity' | 'stake' | 'invite';
@@ -47,6 +54,19 @@ const fmt = (n: number, d = 0) => n.toLocaleString('en-US', { minimumFractionDig
 const short = (a: string) => a.slice(0, 4) + '…' + a.slice(-4);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const fakeHash = () => Array.from({ length: 64 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
+// A well-formed testnet, non-bounceable address (0Q…) for the demo wallet, built without the TON libraries.
+function demoAddress(): string {
+  const b = new Uint8Array(36);
+  b[0] = 0xd1; b[1] = 0x00; // 0x51 non-bounceable | 0x80 testnet, workchain 0
+  crypto.getRandomValues(b.subarray(2, 34));
+  let crc = 0;
+  for (let i = 0; i < 34; i++) {
+    crc ^= b[i] << 8;
+    for (let k = 0; k < 8; k++) crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
+  }
+  b[34] = crc >> 8; b[35] = crc & 0xff;
+  return btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_');
+}
 
 /* ───────────── Telegram ───────────── */
 const tg: any = (window as any).Telegram?.WebApp;
@@ -108,6 +128,7 @@ let tc: any = null;
 let kit: Kit | null = null;
 async function tonConnect() {
   if (tc) return tc;
+  const { Address } = await net();
   const { TonConnectUI, THEME } = await import('@tonconnect/ui');
   tc = new TonConnectUI({ manifestUrl: MANIFEST });
   tc.uiOptions = {
@@ -130,7 +151,7 @@ async function tonConnect() {
   return tc;
 }
 async function getKit() {
-  if (!kit) kit = await contracts();
+  if (!kit) kit = await (await net()).contracts();
   return kit;
 }
 
@@ -146,6 +167,7 @@ async function jettonBalance(wallet: Address): Promise<bigint> {
 }
 async function allocationOf(owner: Address): Promise<bigint> {
   const k = await getKit();
+  const { beginCell } = await net();
   const arg = beginCell().storeAddress(owner).endCell().toBoc().toString('base64');
   const r = await fetch(`${TONCENTER}/v2/runGetMethod`, {
     method: 'POST',
@@ -157,6 +179,7 @@ async function allocationOf(owner: Address): Promise<bigint> {
 }
 async function readChain() {
   const k = await getKit();
+  const { usdtWalletOf, kvraWalletOf, USDT_UNIT, KVRA_UNIT } = await net();
   const me = S.wallet!.raw!;
   const [u, p, v] = await Promise.all([
     jettonBalance((await usdtWalletOf(k, me)).address),
@@ -184,7 +207,7 @@ const STAGES: Record<Kind, [string, string, string]> = {
 
 async function run(kind: Kind) {
   if (S.busy || !S.wallet) return;
-  const amount = kind === 'faucet' ? Number(FAUCET_AMOUNT / USDT_UNIT) : kind === 'pay' ? S.amount : S.pending;
+  const amount = kind === 'faucet' ? FAUCET_TUSDT : kind === 'pay' ? S.amount : S.pending;
   if (kind === 'pay' && (amount <= 0 || amount > S.usdt)) { toast('Not enough test USDT', true); return; }
   if (kind === 'claim' && amount <= 0) return;
   S.busy = true;
@@ -201,6 +224,7 @@ async function run(kind: Kind) {
       save();
     } else {
       const k = await getKit();
+      const { faucetMessages, payMessages, claimMessages, friendly } = await net();
       const me = S.wallet.raw!;
       const q = BigInt(Date.now());
       const msgs: TcMessage[] =
@@ -346,6 +370,7 @@ async function setMode(m: Mode) {
     render();
     const ui = await tonConnect();
     if (ui.wallet && ui.wallet.account.chain === '-3') {
+      const { Address } = await net();
       const raw = Address.parse(ui.wallet.account.address);
       S.wallet = { address: raw.toString({ testOnly: true, bounceable: false }), raw, demo: false };
       render();
@@ -360,8 +385,7 @@ async function setMode(m: Mode) {
 }
 async function connect() {
   if (S.mode === 'demo') {
-    const a = Address.parse('0:' + fakeHash());
-    S.wallet = { address: a.toString({ testOnly: true, bounceable: false }), demo: true };
+    S.wallet = { address: demoAddress(), demo: true };
     save();
     haptic('success');
     S.screen = S.usdt > 0 ? 'buy' : 'faucet';
