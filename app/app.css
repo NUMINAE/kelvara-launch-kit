@@ -22,15 +22,25 @@ ol,ul{list-style:none}
 .muted{color:var(--mut);font-size:14px}
 .fine{font-family:var(--mono);font-size:11px;color:var(--mut);text-align:center;padding:4px 18px 8px;line-height:1.6}
 
-/* device frame (desktop browser only) */
+/* device frame (desktop browser only). Elsewhere the frame markup is flattened away. */
 .frame-note{display:none}
+.dev-frame,.dev-frame>.nph-screen{display:contents}
+.dev-frame>.nph-screen>.nph-status{display:none}
+.dev-frame::before,.dev-frame::after{display:none}
 .device{height:100%}
 .screen{position:relative;height:100%;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(90% 40% at 80% 0%,rgba(255,178,36,.08),transparent 70%),var(--bg)}
 @media (min-width:760px) and (min-height:700px){
+  html:not(.in-tg) .dev-frame{display:inline-block}
+  html:not(.in-tg) .dev-frame>.nph-screen{display:block}
+  html:not(.in-tg) .dev-frame>.nph-screen>.nph-status{display:flex}
+  html:not(.in-tg) .dev-frame::before,html:not(.in-tg) .dev-frame::after{display:block}
   html:not(.in-tg) body{display:flex;align-items:center;justify-content:center;gap:clamp(40px,6vw,110px);padding:24px;background:radial-gradient(60% 70% at 70% 40%,rgba(255,178,36,.07),transparent 70%),var(--bg)}
   html:not(.in-tg) .frame-note{display:block;max-width:330px}
-  html:not(.in-tg) .device{height:min(844px,calc(100vh - 48px));aspect-ratio:390/844;border-radius:54px;padding:12px;background:#050506;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 50px 120px -30px rgba(0,0,0,.9),0 30px 100px -40px rgba(255,178,36,.35)}
-  html:not(.in-tg) .screen{border-radius:43px}
+  /* the Numinae glass edge frame (../assets/phone-frames.css); screen is 390 x 844 at full size */
+  html:not(.in-tg) .device{height:auto}
+  html:not(.in-tg) .dev-frame{--w:min(390px,calc((100vh - 60px) * .448));--bar:#141210;--e1:#ffb224;--e2:#b47a10;--glow:radial-gradient(closest-side,rgba(255,178,36,.45),rgba(180,122,16,.2) 60%,transparent)}
+  html:not(.in-tg) .dev-frame .nph-screen{height:calc(var(--w) * 844 / 390);display:flex;flex-direction:column}
+  html:not(.in-tg) .dev-frame .screen{flex:1;min-height:0;height:auto}
 }
 .fn-brand{font-family:var(--mono);font-size:12px;color:var(--mut);text-decoration:none}
 .fn-brand:hover{color:var(--acc)}

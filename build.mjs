@@ -26,7 +26,7 @@ function stamp(page, files) {
   }
   writeFileSync(page, html);
 }
-stamp('index.html', [['assets/site.css', 'assets/site.css'], ['assets/site.js', 'assets/site.js']]);
+stamp('index.html', [['assets/phone-frames.css', 'assets/phone-frames.css'], ['assets/site.css', 'assets/site.css'], ['assets/site.js', 'assets/site.js']]);
 stamp('litepaper.html', [['assets/litepaper.css', 'assets/litepaper.css']]);
-stamp('app/index.html', [['app.css', 'app/app.css'], ['app.js', 'app/app.js']]);
+stamp('app/index.html', [['../assets/phone-frames.css', 'assets/phone-frames.css'], ['app.css', 'app/app.css'], ['app.js', 'app/app.js']]);
 console.log('built assets/site.js and app/app.js, stamped index.html and app/index.html');
