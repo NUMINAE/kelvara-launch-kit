@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page not found · Kelvara (concept project by Numinae)</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0c0e">
+<link rel="icon" href="/kelvara-launch-kit/assets/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:'Archivo';src:url(/kelvara-launch-kit/assets/fonts/archivo-latin-wdth-normal.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url(/kelvara-launch-kit/assets/fonts/jetbrains-mono-latin-wght-normal.woff2) format('woff2');font-weight:100 800;font-display:swap}
+:root{--bg:#0b0c0e;--fg:#f2efe8;--mut:#9a9ca1;--acc:#ffb224;--ink:#141005;--line:rgba(255,255,255,.1);--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:radial-gradient(70% 60% at 70% 20%,rgba(255,178,36,.08),transparent 70%),var(--bg);color:var(--fg);font-family:'Archivo',system-ui,sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;overflow:hidden}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:10px}
+.top{display:flex;align-items:center;gap:10px;padding:22px clamp(20px,4vw,56px);font-family:var(--mono);font-size:13px;letter-spacing:.18em;font-weight:600}
+.top svg{width:26px;height:26px;color:var(--fg)}
+.top span{color:var(--mut);letter-spacing:.04em;font-weight:400;margin-left:8px}
+main{flex:1;position:relative;display:flex;align-items:center;padding:0 clamp(20px,4vw,56px)}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.9}
+.box{position:relative;max-width:640px}
+.code{font-family:var(--mono);font-size:13px;letter-spacing:.12em;color:var(--acc)}
+h1{font-size:clamp(46px,8vw,96px);font-weight:800;font-stretch:125%;letter-spacing:-.04em;line-height:.95;margin-top:18px}
+p{margin-top:20px;font-size:18px;line-height:1.55;color:var(--mut);max-width:46ch}
+.links{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.btn{display:inline-flex;align-items:center;height:52px;padding:0 24px;border-radius:999px;font-weight:700;font-size:15px;border:1px solid var(--line);background:rgba(255,255,255,.04);transition:background .3s,border-color .3s,transform .3s}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:var(--ink)}
+@media (hover:hover){.btn:hover{transform:translateY(-2px);border-color:rgba(255,178,36,.5)}.btn.primary:hover{box-shadow:0 12px 34px -12px rgba(255,178,36,.8)}}
+.foot{max-width:none;margin:0;padding:18px clamp(20px,4vw,56px) 24px;font-family:var(--mono);font-size:12px;color:var(--mut);border-top:1px solid var(--line)}
+@media (max-width:600px){.top span{display:none}.links{flex-direction:column}.btn{width:100%;justify-content:center}}
+</style>
+</head>
+<body>
+<header class="top">
+  <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="19" r="3" fill="currentColor"/><circle cx="19" cy="9" r="3" fill="currentColor"/><path d="M11 17l6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  KELVARA<span>Concept by Numinae</span>
+</header>
+<main>
+  <canvas id="net" aria-hidden="true"></canvas>
+  <div class="box">
+    <p class="code">404 · NO ROUTE</p>
+    <h1>This page is off the network.</h1>
+    <p>The address doesn't lead anywhere. It may have moved, or the link has a typo.</p>
+    <div class="links">
+      <a class="btn primary" href="/kelvara-launch-kit/">Back to Kelvara</a>
+      <a class="btn" href="/kelvara-launch-kit/app/">Open the Mini App</a>
+      <a class="btn" href="/kelvara-launch-kit/litepaper.html">Read the litepaper</a>
+    </div>
+  </div>
+</main>
+<p class="foot">Kelvara is a concept project by Numinae. Not a real token, nothing for sale.</p>
+<script>
+// A few nodes drift and link up when close; one node stays dark: the missing page.
+(() => {
+  const c = document.getElementById('net'), x = c.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, N = [];
+  function size() {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    W = c.clientWidth; H = c.clientHeight; c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0);
+    const n = Math.round(Math.min(34, (W * H) / 26000));
+    N = Array.from({ length: n }, (_, i) => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25, dead: i === 0 }));
+  }
+  function frame() {
+    x.clearRect(0, 0, W, H);
+    for (const p of N) {
+      if (!still) { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1; }
+    }
+    for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) {
+      const a = N[i], b = N[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < 190 && !a.dead && !b.dead) { x.strokeStyle = `rgba(255,178,36,${(1 - d / 190) * .35})`; x.lineWidth = 1; x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x, b.y); x.stroke(); }
+    }
+    for (const p of N) {
+      x.beginPath(); x.arc(p.x, p.y, p.dead ? 5 : 2.5, 0, Math.PI * 2);
+      if (p.dead) { x.strokeStyle = 'rgba(255,255,255,.35)'; x.setLineDash([3, 3]); x.stroke(); x.setLineDash([]); }
+      else { x.fillStyle = '#ffb224'; x.fill(); }
+    }
+    if (!still) requestAnimationFrame(frame);
+  }
+  size(); addEventListener('resize', () => { size(); if (still) frame(); }); frame();
+})();
+</script>
+</body>
+</html>
