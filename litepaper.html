@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kelvara litepaper (concept project by Numinae)</title>
+<meta name="description" content="The Kelvara litepaper: a concept settlement network where machines pay each other in USDT. A portfolio sample by Numinae, not a real token.">
+<meta name="theme-color" content="#1a1b1e">
+<meta property="og:title" content="Kelvara litepaper">
+<meta property="og:description" content="A concept settlement network for machines that pay each other in USDT. Portfolio sample by Numinae.">
+<meta property="og:image" content="assets/og.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/litepaper.css?v=47297dcafa">
+</head>
+<body>
+<header class="lp-bar-top">
+  <a class="lp-back" href="./">← Back to Kelvara</a>
+  <button class="lp-pdf" type="button" onclick="window.print()">Save as PDF</button>
+</header>
+<main class="lp-wrap">
+  <article class="lp">
+    <div class="lp-head"><span class="lp-brand">KELVARA</span><span>Litepaper v0.1 · Dec 2026</span></div>
+    <h1>Kelvara litepaper</h1>
+    <p class="lp-sub">A settlement network for machines that pay each other in USDT.</p>
+    <p class="lp-note"><b>Concept project by Numinae.</b> Kelvara is not a real token or network. Nothing is for sale, every figure here is simulated, the Mini App runs on TON testnet only, and the contracts are not audited.</p>
+    <nav class="lp-contents" aria-label="Contents"><p>Contents</p><ol class="lp-toc"><li><a href="#summary"><span>01</span>Summary</a></li><li><a href="#problem"><span>02</span>The problem</a></li><li><a href="#settle"><span>03</span>How Kelvara settles a payment</a></li><li><a href="#relays"><span>04</span>Relays and KVRA</a></li><li><a href="#token"><span>05</span>Token</a></li><li><a href="#unlock"><span>06</span>Unlock schedule</a></li><li><a href="#presale"><span>07</span>Presale</a></li><li><a href="#roadmap"><span>08</span>Roadmap</a></li><li><a href="#risks"><span>09</span>Risks and status</a></li></ol></nav>
+<section id="summary"><h2><span>01</span>Summary</h2><p>Machines are starting to buy things from each other: a drone buys a charge, a car pays a toll, an AI agent pays for a dataset. These payments are tiny, constant and made without a person watching. Card networks and most blockchains were not built for that.</p><p>Kelvara is a payment rail for those devices. Two machines open a channel, stream USDT to each other as they go, and relays write the result to TON in batches. KVRA is the token that secures the relays.</p></section>
+<section id="problem"><h2><span>02</span>The problem</h2><p>A payment between two machines is often worth a fraction of a cent. On most rails the fee is larger than the payment, settlement takes seconds or minutes, and every device needs a volatile gas token on board just to send money.</p><p>Owners also need control. A drone should be able to buy a charge on its own, but never spend more than its owner allows.</p></section>
+<section id="settle"><h2><span>03</span>How Kelvara settles a payment</h2><ol class="lp-steps"><li><b>Open a channel.</b> Two devices that have never met open a payment channel with a spending limit set in advance by the owner. This is one on-chain message.</li><li><b>Pay as you go.</b> While the service runs, the buyer streams signed USDT updates every second. These updates cost nothing to send.</li><li><b>Settle in batches.</b> Relays collect thousands of channel updates, roll them into one batch and write it to TON. The median time to finality is 412 ms, and anyone can check the proof.</li></ol></section>
+<section id="relays"><h2><span>04</span>Relays and KVRA</h2><p>Relays are the nodes that batch payments and write them to TON. To run one, a relay stakes KVRA as a bond. A relay that signs a bad batch loses its stake.</p><p>Relays earn the settlement fee, paid in USDT and shared with the holders who staked behind them. KVRA holders also vote on network limits: batch size, fee floors and which device standards are accepted.</p></section>
+<section id="token"><h2><span>05</span>Token</h2><p>Total supply is 1,000,000,000 KVRA.</p><div class="lp-bar" role="img" aria-label="Allocation: community and presale 30%, network rewards 28%, team 18%, treasury 14%, investors 10%"><i style="flex:30;background:#ffb224"></i><i style="flex:28;background:#2b2c30"></i><i style="flex:18;background:#b47a10"></i><i style="flex:14;background:#8b8d92"></i><i style="flex:10;background:#c9c4b8"></i></div><ul class="lp-leg"><li><i style="background:#ffb224"></i>Community and presale<b>30%</b></li><li><i style="background:#2b2c30"></i>Network rewards<b>28%</b></li><li><i style="background:#b47a10"></i>Team<b>18%</b></li><li><i style="background:#8b8d92"></i>Treasury<b>14%</b></li><li><i style="background:#c9c4b8"></i>Investors<b>10%</b></li></ul></section>
+<section id="unlock"><h2><span>06</span>Unlock schedule</h2><p>Every group unlocks over four years from the token launch on 15 Jan 2027.</p><div class="lp-tw"><table class="lp-t"><thead><tr><th>Group</th><th>At launch</th><th>Cliff</th><th>Then</th><th>Fully unlocked</th></tr></thead><tbody><tr><td data-k="Group">Community and presale</td><td data-k="At launch">20% at launch</td><td data-k="Cliff">None</td><td data-k="Then">Monthly over 8 months</td><td data-k="Fully unlocked">Sep 2027</td></tr><tr><td data-k="Group">Network rewards</td><td data-k="At launch">None</td><td data-k="Cliff">None</td><td data-k="Then">Monthly over 48 months</td><td data-k="Fully unlocked">Jan 2031</td></tr><tr><td data-k="Group">Team</td><td data-k="At launch">None</td><td data-k="Cliff">12 months</td><td data-k="Then">Monthly over 36 months</td><td data-k="Fully unlocked">Jan 2031</td></tr><tr><td data-k="Group">Treasury</td><td data-k="At launch">10% at launch</td><td data-k="Cliff">None</td><td data-k="Then">Monthly over 36 months</td><td data-k="Fully unlocked">Jan 2030</td></tr><tr><td data-k="Group">Investors</td><td data-k="At launch">None</td><td data-k="Cliff">6 months</td><td data-k="Then">Monthly over 18 months</td><td data-k="Fully unlocked">Jan 2029</td></tr></tbody></table></div></section>
+<section id="presale"><h2><span>07</span>Presale</h2><p>Round 2 of 3 is priced at 0.08 USDT per KVRA, from 50 to 10,000 USDT per wallet. Buyers pay in USDT through the Telegram Mini App and claim KVRA after paying.</p><p>In this concept the Mini App runs in demo mode with simulated balances, or on TON testnet with test USDT from a faucet. No real money can be sent.</p></section>
+<section id="roadmap"><h2><span>08</span>Roadmap</h2><ol class="lp-road"><li><span>Q2 2026</span><b>Relay testnet</b><em>First 12 relays and the channel contracts on TON testnet.</em></li><li><span>Q4 2026</span><b>Device SDK</b><em>Open SDK for Linux and ROS.</em></li><li><span>15 Jan 2027</span><b>Token launch</b><em>Presale closes, claims open, staking begins.</em></li><li><span>Q2 2027</span><b>Mainnet settlement</b><em>Real USDT and audited contracts.</em></li><li><span>Q4 2027</span><b>Open relays</b><em>Anyone with enough stake can run a relay.</em></li></ol></section>
+<section id="risks"><h2><span>09</span>Risks and status</h2><p>Kelvara is a concept. The contracts are open source and pass 10 emulator checks, but they have not been audited and must not be used with real funds. The team shown on the site is fictional. All figures, including the amount raised and the settlement feed, are simulated.</p></section>
+    <footer class="lp-foot"><p>Kelvara is a concept project by Numinae, made as a portfolio sample. More work at <a href="https://numinae.github.io/">numinae.github.io</a>.</p></footer>
+  </article>
+</main>
+</body>
+</html>

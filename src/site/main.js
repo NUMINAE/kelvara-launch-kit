@@ -180,6 +180,31 @@ function startHow() {
   pick();
 }
 
+/* ── FAQ: one answer open at a time, with a short height animation ── */
+function startFaq() {
+  const box = $('[data-faq]');
+  if (!box) return;
+  const all = $$('details', box);
+  const ease = 'cubic-bezier(.2,.8,.2,1)';
+  function open(d) {
+    d.open = true;
+    if (still) return;
+    const b = $('.faq-a', d);
+    b.animate([{ height: '0px', opacity: 0 }, { height: b.scrollHeight + 'px', opacity: 1 }], { duration: 320, easing: ease });
+  }
+  function close(d) {
+    if (still) { d.open = false; return; }
+    const b = $('.faq-a', d);
+    b.animate([{ height: b.scrollHeight + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 240, easing: ease }).onfinish = () => { d.open = false; };
+  }
+  all.forEach((d) => $('summary', d).addEventListener('click', (e) => {
+    e.preventDefault();
+    if (d.open) { close(d); return; }
+    all.forEach((o) => { if (o !== d && o.open) close(o); });
+    open(d);
+  }));
+}
+
 /* ── trust: copy contract addresses ── */
 function startTrust() {
   $$('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
@@ -427,5 +452,6 @@ startFilm();
 startCalc();
 startVest();
 startTrust();
+startFaq();
 const gl = $('#gl');
 if (gl) startLattice(gl);
