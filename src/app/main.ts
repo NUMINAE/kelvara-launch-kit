@@ -314,6 +314,128 @@ async function progress(kind: Kind, work: (step: (i: number) => void) => Promise
   await sleep(450);
 }
 
+/* ───────────── referral tiers (visual only) ───────────── */
+const TIERS = [
+  { n: 'Scout', need: 0, label: 'Start here', perk: 'Standard share card' },
+  { n: 'Relay', need: 3, label: '3 friends joined', perk: 'Amber badge on your share card' },
+  { n: 'Node', need: 10, label: '10 friends joined', perk: 'Lattice frame on your share card' },
+  { n: 'Fleet', need: 25, label: '25 friends joined', perk: 'Gold card with your name on it' },
+];
+// Demo mode shows one friend joined so the ladder has something to show; testnet has no referral tracking.
+const joined = () => (S.mode === 'demo' ? 1 : 0);
+const tierIndex = (j = joined()) => TIERS.reduce((t, x, i) => (j >= x.need ? i : t), 0);
+
+/* ───────────── share card: a 1080×1350 ticket drawn on a canvas ───────────── */
+let lastClaim = 0;
+let cardBlob: Blob | null = null;
+function rr(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+async function drawCard(amount: number): Promise<Blob> {
+  await Promise.all([document.fonts.load('800 120px Archivo'), document.fonts.load('500 30px "JetBrains Mono"')]).catch(() => {});
+  const W = 1080, H = 1350, ti = tierIndex(), tier = TIERS[ti];
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d')!;
+  const MONO = '"JetBrains Mono", ui-monospace, monospace', SANS = 'Archivo, system-ui, sans-serif';
+  const gold = ti === 3;
+  const paper = gold ? '#f7d98a' : '#f4f1ea', ink = '#16171a', mut = gold ? '#6b5320' : '#6b6c70', brand = gold ? '#7a4f00' : '#9a6400', rule = gold ? '#d8b86a' : '#d9d4c8';
+  c.fillStyle = '#0b0c0e'; c.fillRect(0, 0, W, H);
+  if (ti >= 2) { // Node and up: lattice behind the ticket
+    const pts = [[90, 120], [300, 50], [560, 140], [820, 70], [1000, 130], [120, 1305], [400, 1330], [690, 1295], [970, 1325]];
+    c.strokeStyle = 'rgba(255,178,36,.35)'; c.lineWidth = 2;
+    [[0, 1], [1, 2], [2, 3], [3, 4], [5, 6], [6, 7], [7, 8]].forEach(([a, b]) => { c.beginPath(); c.moveTo(pts[a][0], pts[a][1]); c.lineTo(pts[b][0], pts[b][1]); c.stroke(); });
+    c.fillStyle = '#ffb224'; pts.forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 6, 0, Math.PI * 2); c.fill(); });
+  }
+  const X = 100, Y = 160, TW = 880, TH = 1010, P = 70;
+  c.fillStyle = paper; rr(c, X, Y, TW, TH, 48); c.fill();
+  c.textBaseline = 'alphabetic';
+  // header
+  c.fillStyle = brand; c.font = `600 30px ${MONO}`; c.letterSpacing = '9px'; c.fillText('KELVARA', X + P, Y + 100);
+  c.fillStyle = mut; c.font = `400 24px ${MONO}`; c.letterSpacing = '4px'; c.textAlign = 'right'; c.fillText('CLAIM RECEIPT', X + TW - P, Y + 100); c.textAlign = 'left';
+  c.letterSpacing = '0px';
+  // amount
+  const num = fmt(amount);
+  let size = 170; c.font = `800 ${size}px ${SANS}`;
+  while (c.measureText(num).width > TW - 2 * P - 220 && size > 90) { size -= 6; c.font = `800 ${size}px ${SANS}`; }
+  c.fillStyle = ink; c.fillText(num, X + P, Y + 300);
+  const nw = c.measureText(num).width;
+  c.fillStyle = brand; c.font = `800 64px ${SANS}`; c.fillText('KVRA', X + P + nw + 22, Y + 300);
+  // rows
+  const rows: [string, string][] = [['Round', '2 of 3'], ['Price', `${PRICE} tUSDT`], ['Paid', `${fmt(amount * PRICE, 2)} tUSDT`], ['Tier', tier.n]];
+  rows.forEach(([k, v], i) => {
+    const y = Y + 380 + i * 82;
+    c.fillStyle = rule; c.fillRect(X + P, y, TW - 2 * P, 2);
+    c.fillStyle = mut; c.font = `400 34px ${SANS}`; c.fillText(k, X + P, y + 54);
+    c.fillStyle = ink; c.font = `500 34px ${MONO}`; c.textAlign = 'right';
+    const vx = X + TW - P;
+    if (k === 'Tier' && ti >= 1) { // Relay and up: amber badge next to the tier name
+      const tw = c.measureText(v).width;
+      c.fillStyle = '#ffb224'; rr(c, vx - tw - 64, y + 18, 46, 46, 13); c.fill();
+      c.fillStyle = '#141005'; c.font = `800 24px ${SANS}`; c.textAlign = 'center'; c.fillText(v[0], vx - tw - 41, y + 50);
+      c.textAlign = 'right'; c.fillStyle = ink; c.font = `500 34px ${MONO}`;
+    }
+    c.fillText(v, vx, y + 54); c.textAlign = 'left';
+  });
+  // perforation
+  const py = Y + 760;
+  c.fillStyle = '#0b0c0e'; [X, X + TW].forEach((x) => { c.beginPath(); c.arc(x, py, 32, 0, Math.PI * 2); c.fill(); });
+  c.strokeStyle = gold ? '#c9a24f' : '#c9c4b8'; c.lineWidth = 4; c.setLineDash([16, 12]);
+  c.beginPath(); c.moveTo(X + 50, py); c.lineTo(X + TW - 50, py); c.stroke(); c.setLineDash([]);
+  // footer
+  const name = gold ? (tg?.initDataUnsafe?.user?.first_name as string | undefined) : undefined;
+  c.fillStyle = mut; c.font = `400 22px ${MONO}`; c.letterSpacing = '4px'; c.fillText(name ? 'CLAIMED BY' : 'JOIN ME', X + P, py + 78); c.letterSpacing = '0px';
+  c.fillStyle = ink; c.font = `500 32px ${MONO}`; c.fillText(name ? name.slice(0, 18) : `t.me/${BOT}`, X + P, py + 124);
+  // concept stamp
+  c.font = `400 20px ${MONO}`;
+  const st = S.mode === 'demo' ? 'Concept · demo · not a real token' : 'Concept · testnet · not a real token';
+  const sw = c.measureText(st).width + 40;
+  c.strokeStyle = gold ? '#7a4f00' : '#c48a1a'; c.lineWidth = 2; c.setLineDash([8, 6]);
+  rr(c, X + TW - P - sw, py + 150, sw, 48, 24); c.stroke(); c.setLineDash([]);
+  c.fillStyle = brand; c.fillText(st, X + TW - P - sw + 20, py + 181);
+  // under the ticket
+  c.fillStyle = '#8a8c91'; c.font = `400 24px ${MONO}`; c.textAlign = 'center';
+  c.fillText(`${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} · concept project by Numinae`, W / 2, Y + TH + 90);
+  c.textAlign = 'left';
+  return new Promise((res) => cv.toBlob((b) => res(b!), 'image/png'));
+}
+async function openShareCard() {
+  const amount = lastClaim || S.kvra;
+  openOverlay(`<div class="share-sheet"><p class="sheet-k">Your share card</p><div class="share-prev"><div class="share-load">Drawing your card…</div></div></div>`, 'full');
+  cardBlob = await drawCard(amount);
+  const url = URL.createObjectURL(cardBlob);
+  openOverlay(`
+    <div class="share-sheet">
+      <p class="sheet-k">Your share card</p>
+      <div class="share-prev"><img src="${url}" alt="Share card: ${fmt(amount)} KVRA claimed, tier ${TIERS[tierIndex()].n}" width="1080" height="1350"></div>
+      <div class="stack">
+        <button class="btn primary wide" data-act="card-share">${icon('share')} Share</button>
+        <button class="btn ghost wide" data-act="card-save">Save image</button>
+        <button class="link" data-go="home">Done</button>
+      </div>
+      <p class="fine">${inTelegram ? 'You can also press and hold the card to save it.' : 'Concept project: the card says it is not a real token.'}</p>
+    </div>`, 'full');
+}
+async function shareCard() {
+  if (!cardBlob) return;
+  const file = new File([cardBlob], 'kelvara-claim-card.png', { type: 'image/png' });
+  const link = `${APP_LINK}?startapp=${S.ref}`;
+  const text = `I claimed ${fmt(lastClaim || S.kvra)} KVRA in the Kelvara demo. A concept launch by Numinae, not a real token.`;
+  try {
+    if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], text }); return; }
+  } catch (e: any) { if (e?.name === 'AbortError') return; }
+  // No image sharing here (most Telegram views on Android): share the text and link instead.
+  const url = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
+  if (inTelegram) tg.openTelegramLink(url); else window.open(url, '_blank', 'noopener');
+}
+function saveCard() {
+  if (!cardBlob) return;
+  if (inTelegram) { toast('Press and hold the card to save it'); return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(cardBlob); a.download = 'kelvara-claim-card.png';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
 function receipt(kind: Kind, amount: number) {
   const ref = S.acts[0]?.ref || '';
   const title = kind === 'faucet' ? `${fmt(amount)} test USDT added` : kind === 'pay' ? `${fmt(amount / PRICE)} KVRA allocated` : `${fmt(amount)} KVRA claimed`;
@@ -321,7 +443,8 @@ function receipt(kind: Kind, amount: number) {
     ? `<button class="btn primary wide" data-go="buy">Buy KVRA</button>`
     : kind === 'pay'
       ? `<button class="btn primary wide" data-go="claim">Claim now</button><button class="btn ghost wide" data-go="home">Done</button>`
-      : `<button class="btn primary wide" data-tabgo="stake">See staking preview</button><button class="btn ghost wide" data-go="home">Done</button>`;
+      : `<button class="btn primary wide" data-act="card">${icon('share')} Share my card</button><button class="btn ghost wide" data-tabgo="stake">See staking preview</button><button class="link" data-go="home">Done</button>`;
+  if (kind === 'claim') lastClaim = amount;
   openOverlay(`
     <div class="rcpt">
       <div class="tickmark"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div>
@@ -546,20 +669,23 @@ function viewStake() {
 
 function viewInvite() {
   const link = `${APP_LINK}?startapp=${S.ref}`;
+  const j = joined(), ti = tierIndex(j), next = TIERS[ti + 1];
+  const pct = next ? Math.round(((j - TIERS[ti].need) / (next.need - TIERS[ti].need)) * 100) : 100;
   return `
   <section class="card inv">
-    ${icon('invite', 'xl')}
     <h2>Bring a fleet</h2>
-    <p class="muted">Share your link. Everyone who joins through it shows up here.</p>
+    <p class="muted">Share your link. Everyone who joins through it counts toward your tier.</p>
     <div class="linkbox"><code>${link.replace('https://', '')}</code><button class="icon-btn" data-act="copy" aria-label="Copy link">${icon('copy')}</button></div>
     <button class="btn primary wide" data-act="share">${icon('share')} Share in Telegram</button>
   </section>
-  <section class="card trio">
-    <div><span class="k">Joined</span><b>0</b></div>
-    <div><span class="k">Their KVRA</span><b>0</b></div>
-    <div><span class="k">Your tier</span><b>Scout</b></div>
+  <section class="card tiers">
+    <div class="prog-h"><span class="k">${next ? `Next tier · ${next.n}` : 'Top tier'}</span><b>${next ? `${j} of ${next.need} joined` : `${j} joined`}</b></div>
+    <div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Progress to the next tier"><i style="width:${pct}%"></i></div>
+    <ul class="ladder">
+      ${TIERS.map((t, i) => `<li class="${i === ti ? 'on' : ''}${i < ti ? ' done' : ''}"><span class="tb t${i}">${t.n[0]}</span><div><b>${t.n}${i === ti ? ' <em>Your tier</em>' : ''}</b><span>${t.label}</span></div><p>${t.perk}</p></li>`).join('')}
+    </ul>
   </section>
-  <p class="fine">Visual only: the concept has no referral rewards.</p>`;
+  <p class="fine">${S.mode === 'demo' ? 'Demo shows 1 friend joined. ' : ''}Tiers only change your share card. The concept has no referral rewards.</p>`;
 }
 
 /* sub-screens */
@@ -704,6 +830,9 @@ document.addEventListener('click', async (e) => {
     S.amount = d.amt === 'max' ? Math.floor(S.usdt * 100) / 100 : Number(d.amt);
     render();
   } else if (d.relay) { S.relay = Number(d.relay); render(); }
+  else if (d.act === 'card') { haptic(); openShareCard(); }
+  else if (d.act === 'card-share') shareCard();
+  else if (d.act === 'card-save') saveCard();
   else if (d.act === 'connect') connect();
   else if (d.act === 'disconnect') disconnect();
   else if (d.act === 'reset') resetDemo();

@@ -246,3 +246,29 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 
 /* presentation mode (?present=1), used only to film the launch ad */
 .present .seg,.present .sheet-note,.present em{display:none}
+
+/* referral tiers */
+.tiers{padding:16px 18px 6px}
+.prog-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.prog-h b{font-family:var(--mono);font-size:12.5px;font-weight:500}
+.prog{height:8px;border-radius:9px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden}
+.prog i{display:block;height:100%;border-radius:inherit;background:var(--acc);transition:width .6s var(--ease)}
+.ladder{margin-top:12px}
+.ladder li{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.ladder li div b{display:flex;align-items:center;gap:8px;font-size:15px}
+.ladder li div b em{font-style:normal;font-family:var(--mono);font-size:10px;font-weight:500;color:var(--ink);background:var(--acc);padding:2px 7px;border-radius:999px}
+.ladder li div span{font-family:var(--mono);font-size:11px;color:var(--mut)}
+.ladder li p{grid-column:2;font-size:12.5px;color:var(--mut)}
+.ladder li.on div b{color:var(--acc)}
+.tb{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:11px;font-weight:800;font-size:14px;font-style:normal;flex:none}
+.tb.t0{background:rgba(255,255,255,.08);color:var(--fg)}
+.tb.t1{background:var(--acc);color:var(--ink)}
+.tb.t2{background:linear-gradient(135deg,#ffb224,#b47a10);color:var(--ink)}
+.tb.t3{background:linear-gradient(135deg,#ffe29a,#ffb224 50%,#b47a10);color:var(--ink);box-shadow:0 0 16px rgba(255,178,36,.45)}
+.ladder li.on .tb{box-shadow:0 0 0 2px var(--acc)}
+/* share card sheet */
+.share-sheet{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+.share-prev{width:min(100%,300px);aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 24px 60px -20px #000;display:grid;place-items:center}
+.share-prev img{display:block;width:100%;height:100%;object-fit:cover;-webkit-touch-callout:default;user-select:auto}
+.share-load{font-family:var(--mono);font-size:12px;color:var(--mut)}
+.share-sheet .stack{width:100%}
