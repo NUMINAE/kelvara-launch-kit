@@ -4,7 +4,7 @@
 # ///
 """Kelvara launch: bespoke minimal-tech score. 120 BPM, 4/4, 73 beats = 36.5 s, A minor.
 
-    MOTION_REEL_SKILL=<skill> uv run kelvara/audio/score.py
+    KELVARA_DSP=<folder with dsp.py> uv run ad/film/audio/score.py
 
 Beats here are real beats (the same grid film.js draws on).
 b0-12     hook: sine blips climbing an A minor 9 arpeggio over a swelling pad, no drums
@@ -25,16 +25,13 @@ import soundfile as sf
 from scipy import signal
 
 
-def _skill_dir():
-    if os.environ.get("MOTION_REEL_SKILL"):
-        return Path(os.environ["MOTION_REEL_SKILL"])
-    found = sorted((Path.home() / ".claude/plugins").glob("**/skills/motion-reel/scripts/dsp.py"))
-    if found:
-        return found[-1].parent.parent
-    sys.exit("set MOTION_REEL_SKILL to the motion-reel skill folder")
+def _dsp_dir():
+    if os.environ.get("KELVARA_DSP"):
+        return Path(os.environ["KELVARA_DSP"])
+    sys.exit("set KELVARA_DSP to the folder that holds dsp.py")
 
 
-sys.path.insert(0, str(_skill_dir() / "scripts"))
+sys.path.insert(0, str(_dsp_dir()))
 from dsp import *  # noqa: E402,F403
 
 HERE = Path(__file__).resolve().parent

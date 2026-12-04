@@ -102,3 +102,7 @@ npm run contracts    # recompiles the Tact contracts
 ---
 
 Concept, design and code by [Numinae](https://numinae.github.io/). Message me on Telegram: [@NuminaeStudio](https://t.me/NuminaeStudio).
+
+## Licence
+
+Code is MIT. Names, images, films and sound are all rights reserved. See [LICENSE.md](LICENSE.md).
