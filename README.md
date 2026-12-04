@@ -72,7 +72,7 @@ The first faucet tap and the first payment carry the contracts' code, so nothing
 
 Every frame is drawn in code (`ad/film/film.js`, a pure function of time) with the same toolkit as the other Numinae ads. The machine shots are Flux 2 stills made in ComfyUI. The phone shows frames captured from the real Mini App. The score is synthesized at 120 bpm (`ad/film/audio/score.py`) and mastered to -14 LUFS.
 
-To render the film again you need the 731 recorded Mini App frames in `ad/film/assets/app-rec/`. They were taken out of the working tree to keep the repo light. Record them again with `scripts/record-miniapp.mjs`, or restore them from git history with `git checkout 01fda87 -- ad/film/assets/app-rec`.
+To render the film again you need the 731 recorded Mini App frames in `ad/film/assets/app-rec/`. They were removed from the repo to keep it light. Record them again with `scripts/record-miniapp.mjs`, which captures the live Mini App frame by frame.
 
 ## Files
 
