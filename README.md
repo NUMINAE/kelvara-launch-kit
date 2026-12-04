@@ -1,5 +1,7 @@
 # Kelvara launch kit
 
+[![tests](https://github.com/NUMINAE/kelvara-launch-kit/actions/workflows/tests.yml/badge.svg)](https://github.com/NUMINAE/kelvara-launch-kit/actions/workflows/tests.yml)
+
 **Kelvara is a concept project by [Numinae](https://numinae.github.io/).** It shows what a Web3 team gets for a token launch: a landing page, a Telegram Mini App, a litepaper and a launch film. It is not a real token or network. Nothing is for sale, every figure is simulated, the Mini App runs on TON testnet only, and the contracts are not audited.
 
 The made-up project: **Kelvara (KVRA)**, a settlement network where robots, vehicles and AI agents pay each other in USDT, in under a second.
@@ -72,7 +74,7 @@ The first faucet tap and the first payment carry the contracts' code, so nothing
 
 Every frame is drawn in code (`ad/film/film.js`, a pure function of time) with the same toolkit as the other Numinae ads. The machine shots are Flux 2 stills made in ComfyUI. The phone shows frames captured from the real Mini App. The score is synthesized at 120 bpm (`ad/film/audio/score.py`) and mastered to -14 LUFS.
 
-To render the film again you need the 731 recorded Mini App frames in `ad/film/assets/app-rec/`. They were removed from the repo to keep it light. Record them again with `scripts/record-miniapp.mjs`, which captures the live Mini App frame by frame.
+To render the film again you need the 731 recorded Mini App frames in `ad/film/assets/app-rec/`. They were removed from the repo to keep it light. Record them again with `scripts/record-miniapp.mjs`, which captures the live Mini App frame by frame. The uncompressed sound (mix, music and effects as WAV) is in the [launch-film release](https://github.com/NUMINAE/kelvara-launch-kit/releases/tag/launch-film); the repo keeps a light copy, `ad/film/audio/mix.m4a`, for the preview page.
 
 ## Files
 

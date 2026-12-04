@@ -301,7 +301,7 @@ export async function film({ draw, init, post, fonts = [], images = {}, hits = [
 
 function preview(canvas, dur) {
   const audio = new Audio('audio/mix.wav');
-  audio.addEventListener('error', () => { audio.src = 'audio/music.wav'; }, { once: true });
+  audio.addEventListener('error', () => { audio.src = 'audio/mix.m4a'; }, { once: true });
   let playing = false;
   const loop = () => { if (!playing) return; window.seek(audio.currentTime % dur); requestAnimationFrame(loop); };
   const toggle = () => { playing = !playing; if (playing) { audio.play(); loop(); } else audio.pause(); };
