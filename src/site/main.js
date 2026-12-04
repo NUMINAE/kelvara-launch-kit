@@ -1,5 +1,8 @@
 // Kelvara landing page behaviour. Every figure here is simulated (concept project by Numinae).
 import { startLattice } from './lattice.js';
+import { LAUNCH, SHIFT, sh, shiftDom } from '../launch.js';
+
+shiftDom();
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -10,7 +13,7 @@ const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ── live-looking launch figures ── */
 function startData() {
   const CAP = 25_000_000;
-  const TARGET = Date.UTC(2027, 0, 15, 12, 0, 0);
+  const TARGET = LAUNCH;
   let raised = 18_412_640, people = 48_217, settled = 1_284_903;
   const tps = Array.from({ length: 48 }, (_, i) => 14 + Math.sin(i / 4) * 3 + Math.random() * 3);
 
@@ -236,9 +239,10 @@ function startVest() {
     { n: 'Treasury', p: 14, c: '#8b8d92', tge: 0.1, cliff: 0, months: 36, terms: '10% at launch, then monthly over 36 months', note: '10% unlocks at launch. Fully unlocked Jan 2030.' },
     { n: 'Investors', p: 10, c: '#6d7077', tge: 0, cliff: 6, months: 18, terms: '6-month cliff, then monthly over 18 months', note: 'Nothing unlocks until the cliff ends in Jul 2027. Fully unlocked Jan 2029.' },
   ];
+  G.forEach((g) => { g.note = sh(g.note); });
   const share = (g, t) => Math.min(1, g.tge + (t > g.cliff ? (1 - g.tge) * Math.min(1, (t - g.cliff) / g.months) : 0));
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const when = (t) => `${MON[t % 12]} ${2027 + Math.floor(t / 12)}`;
+  const when = (t) => `${MON[(t + SHIFT) % 12]} ${2027 + Math.floor((t + SHIFT) / 12)}`;
   const fmt = (n) => n.toLocaleString('en-US', { maximumFractionDigits: 1 });
   const donut = $('[data-vest-donut]', box), legend = $('[data-vest-legend]', box), chart = $('[data-vest-chart]', box);
   const kEl = $('[data-vest-k]', box), termsEl = $('[data-vest-terms]', box), read = $('[data-vest-read]', box);
@@ -336,7 +340,7 @@ function startCalc() {
   const box = $('[data-calc]');
   if (!box) return;
   const PRICE = 0.08, MIN = 50, MAX = 10000;
-  const MONTHS = ['15 Jan 2027', '15 Feb 2027', '15 Mar 2027', '15 Apr 2027', '15 May 2027', '15 Jun 2027', '15 Jul 2027', '15 Aug 2027', '15 Sep 2027'];
+  const MONTHS = ['15 Jan 2027', '15 Feb 2027', '15 Mar 2027', '15 Apr 2027', '15 May 2027', '15 Jun 2027', '15 Jul 2027', '15 Aug 2027', '15 Sep 2027'].map(sh);
   const SHARE = [0.2, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1];
   const input = $('#calc-amt', box), range = $('.calc-range', box), hint = $('#calc-hint', box);
   const chips = $$('[data-calc-amt]', box), bars = $('[data-calc-bars]', box), read = $('[data-calc-read]', box);

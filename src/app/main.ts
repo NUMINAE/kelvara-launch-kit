@@ -3,6 +3,8 @@
 // Type-only imports: erased at build time, so Demo mode never loads the TON libraries.
 import type { Address } from '@ton/core';
 import type { Kit, TcMessage } from './chain';
+// @ts-ignore plain JS module shared with the landing page
+import { LAUNCH, sh } from '../launch.js';
 
 /* The TON libraries and contract wrappers load on first use of Testnet mode. */
 type Net = typeof import('./net');
@@ -18,7 +20,6 @@ const APP_LINK = `https://t.me/${BOT}/app`;
 const MANIFEST = 'https://numinae.github.io/kelvara-launch-kit/app/tonconnect-manifest.json';
 const TONCENTER = 'https://testnet.toncenter.com/api';
 const EXPLORER = 'https://testnet.tonviewer.com/';
-const LAUNCH = Date.UTC(2027, 0, 15, 12, 0, 0);
 const CAP = 25_000_000;
 const PRICE = 0.08;
 const FAUCET_TUSDT = 1000; // one faucet tap, same as FAUCET_AMOUNT in chain.ts
@@ -581,7 +582,7 @@ function viewPresale() {
       <p class="chip-live"><i></i>Presale live · round 2 of 3</p>
       <h1>Machines pay<br><span>machines.</span></h1>
       <div class="cd" data-cd>${countdown()}</div>
-      <p class="cd-k">until KVRA launch · 15 Jan 2027</p>
+      <p class="cd-k">until KVRA launch · ${sh('15 Jan 2027')}</p>
     </div>
   </section>
   <section class="card stats">
@@ -660,7 +661,7 @@ function viewStake() {
     <ul class="kv">
       <li><span>Est. yearly reward</span><b class="amber" data-yearly>${fmt(yearly, 0)} KVRA</b></li>
       <li><span>Unbonding</span><b>14 days</b></li>
-      <li><span>Opens</span><b>at mainnet, Q2 2027</b></li>
+      <li><span>Opens</span><b>at mainnet, ${sh('Q2 2027')}</b></li>
     </ul>
     <button class="btn primary wide" disabled>Staking opens at mainnet</button>
   </section>

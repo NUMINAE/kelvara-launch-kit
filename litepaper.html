@@ -42,5 +42,11 @@
     <footer class="lp-foot"><p>Kelvara is a concept project by Numinae, made as a portfolio sample. More work at <a href="https://numinae.github.io/">numinae.github.io</a>.</p></footer>
   </article>
 </main>
+<script>
+// Dates follow the launch date, which moves to the 15th of the next quarter once it passes (same rule as src/launch.js).
+(function(){var M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],k=0;while(Date.UTC(2027,k,15,12)<=Date.now())k+=3;if(!k)return;
+function sh(s){return s.replace(/\b(\d{1,2} )?(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (20\d\d)\b/g,function(m,d,mo,y){var i=M.indexOf(mo)+y*12+k;return(d||'')+M[i%12]+' '+Math.floor(i/12)}).replace(/\bQ([1-4]) (20\d\d)\b/g,function(m,q,y){var i=q-1+y*4+k/3;return'Q'+(i%4+1)+' '+Math.floor(i/4)})}
+var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n=[];while(w.nextNode())n.push(w.currentNode);n.forEach(function(t){var v=sh(t.nodeValue);if(v!==t.nodeValue)t.nodeValue=v})})();
+</script>
 </body>
 </html>

@@ -10,6 +10,8 @@ The made-up project: **Kelvara (KVRA)**, a settlement network where robots, vehi
 
 **[Live site](https://numinae.github.io/kelvara-launch-kit/)** · **[Mini App demo](https://numinae.github.io/kelvara-launch-kit/app/)** · **[Open in Telegram](https://t.me/KelvaraLaunchBot/app)** · **[Litepaper](https://numinae.github.io/kelvara-launch-kit/litepaper.html)** · **[Launch film 16:9](https://github.com/NUMINAE/kelvara-launch-kit/releases/download/launch-film/kelvara-launch-ad-16x9.mp4)** · **[Launch film 9:16](https://github.com/NUMINAE/kelvara-launch-kit/releases/download/launch-film/kelvara-launch-ad-9x16.mp4)**
 
+**The launch date never goes stale.** It starts as 15 Jan 2027. Once that day passes, the site, the litepaper and the Mini App move it to the 15th of the next quarter (15 Apr, 15 Jul, 15 Oct and so on), and every date written on the pages moves with it. The rule is in `src/launch.js`.
+
 ## 1. Landing page
 
 `index.html`
